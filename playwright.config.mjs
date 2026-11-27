@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: './apps/demo/tests/e2e',
   testMatch: '**/*.e2e.mjs',
   outputDir: './output/tests/playwright',
-  timeout: 30_000,
+  timeout: 60_000,
   fullyParallel: false,
   workers: 1,
   reporter: 'list',

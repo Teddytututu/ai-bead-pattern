@@ -1,74 +1,77 @@
-# Image Pindou · 图像转拼豆图纸
+<h1 align="center">AI Bead Pattern · 图像转拼豆图纸</h1>
 
-项目将图像转换为使用实体珠色的网格图纸，提供网页工作台、HTTP API 和微信小程序示例。
+<p align="center">
+  上传一张照片，在浏览器里生成可以照着拼的拼豆图纸：按实体色卡配色、统计每种色号用多少颗、导出 PNG / CSV / JSON。
+</p>
 
-当前主生成器是 TypeScript 确定性算法：主体分析、网格采样、材料配色、轮廓与细节保护、精修、质量检查及导出。五官规则模板已删除，不提供模板补画或模板回退。
+<p align="center">
+  <a href="https://teddytututu.github.io/ai-bead-pattern/"><b>在线试用</b></a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="docs/architecture.md">架构</a> ·
+  <a href="docs/development.md">开发说明</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
-## 当前能力
+<p align="center">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://github.com/Teddytututu/ai-bead-pattern/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Teddytututu/ai-bead-pattern/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178c6.svg">
+  <img alt="Node.js 24+" src="https://img.shields.io/badge/node-%3E%3D24-339933.svg">
+</p>
 
-| 部分 | 状态 |
-| --- | --- |
-| 网页生成 | 浏览器执行 Pattern Core，支持主体蒙版修正与候选比较 |
-| 材料色卡 | MARD 291、Perler 123（118 色自动匹配）、通用 24 |
-| 手机接入 | 微信 SDK、异步任务 API、小程序示例已有；真实域名、微信登录和真机验收需部署配置 |
-| 主体与部件分析 | 可接 GroundingDINO Tiny + SAM 2.1 Small |
-| 高清图 → 256×256 卡通图 | 独立 SDXL 教师审核与训练工具；尚未接入产品生成链路 |
-| 256×256 卡通图 → 32／64 格 | 当前可用确定性基线；配对监督的网格网络尚未实现 |
-| 局部生成 | SDXL 区域修复实验，独立于主生成器 |
+<p align="center">
+  <img src="docs/images/photo-to-pattern.png" alt="四组示例：左边是原照片，右边是工作台生成的 48 × 48 拼豆图纸" width="100%">
+</p>
 
-## 运行
+<sub>上图是工作台的真实输出（48 格、最多 20 色、MARD 291 色卡、圆珠显示）。猫咪是项目自带示例，并使用自带的主体蒙版；其余照片来自 Wikimedia Commons，作者与许可见 <a href="apps/demo/assets/repository-samples/credits.html">示例图库署名</a>。</sub>
 
-### 首次体验
+## 功能
 
-准备 Node.js 24+ 和 pnpm，在仓库根目录执行：
+- **浏览器里直接生成**：生成算法是 TypeScript 写的确定性流程（网格采样 → 实体色配色 → 轮廓保护 → 精修 → 质量检查），整个过程在浏览器里运行，不需要 GPU。
+- **按实体色卡配色**：内置 MARD 291、Perler 123（其中 118 色参与自动匹配）和通用 24 色卡，用 CIEDE2000 色差匹配，可设置最多用几种颜色。
+- **多个候选一起比**：一次给出不同网格（32 / 48 / 64）和风格（还原、简洁、高对比……）的候选，点一下切换，右侧显示总豆数、色号清单和算法诊断。
+- **备料与导出**：色号清单按用量或色号排序；可以填入手头库存，缺料的颜色会标出来；导出 PNG 图纸、CSV 用量表或 JSON 网格。
+- **20 张示例图**：猫、狗、兔子、鹦鹉、豚鼠，点一下就能试；生成过程中也可以随时换图。
 
-~~~sh
-pnpm install --frozen-lockfile
-pnpm portfolio
-~~~
+<p align="center">
+  <img src="docs/images/workbench.png" alt="拼豆工作台：左侧选图和参数，中间是图纸，下方是候选，右侧是色号清单" width="100%">
+</p>
 
-打开终端显示的本地地址，在路径后加上 `portfolio.html`，例如 `http://127.0.0.1:4173/apps/demo/portfolio.html`。选择示例、网格和颜色上限，即可比较两条确定性路线并导出图纸、色号用量和 JSON 网格。演示使用本地 CPU 与六张 CC0 原创合成测试图。
+## 快速开始
 
-完整工作台位于 `/apps/demo/`。运行 `pnpm portfolio:export` 可在 `output/portfolio/index.html` 查看六组离线对比及配套导出。算法案例与教师审核关系见 [作品演示](docs/portfolio.md)。
+需要 Node.js 24+ 和 pnpm。
 
-### 配置了远端工作副本的开发者
-
-Windows 存在 `.tools/remote/connection.json` 时，先运行：
-
-~~~powershell
-pwsh -NoProfile -File scripts/dev/remote.ps1 -Action status
-pwsh -NoProfile -File scripts/dev/remote.ps1 -Command 'pnpm build'
-~~~
-
-以下命令在远端仓库根目录执行：
-
-~~~bash
-source scripts/dev/remote-env.sh
+```sh
 pnpm install --frozen-lockfile
 pnpm build
-PORT=4177 pnpm demo:quick
-~~~
+pnpm demo:quick
+```
 
-通过 SSH 转发访问 /apps/demo/。无模型服务时使用确定性路线；主体模型启动方式见 [SAM2](services/sam2-sidecar/README.md)。首次安装和端口配置见 [远程开发](docs/remote-development.md)。
+打开终端里显示的地址（默认 `http://127.0.0.1:4173/apps/demo/`），点左侧任意示例图，或者点“换图”上传自己的照片。
 
-## 验证
+不想装环境的话，直接打开 [在线试用](https://teddytututu.github.io/ai-bead-pattern/)。在线版是同一个工作台的静态版本，只运行浏览器里的确定性路线；主体分割等模型服务需要按 [开发说明](docs/development.md) 在本地启动。
 
-~~~bash
+## 项目里还有什么
+
+| 部分 | 位置 | 说明 |
+| --- | --- | --- |
+| 生成算法 | [`packages/pattern-core`](packages/pattern-core) | 采样、配色、轮廓、精修、质量检查、导出 |
+| 实体色卡 | [`packages/material-palettes`](packages/material-palettes)、[`assets/palettes`](assets/palettes) | MARD / Perler / 通用色卡数据与来源 |
+| HTTP API | [`services/pattern-api`](services/pattern-api/README.md) | 异步任务接口，附 OpenAPI 描述 |
+| 微信小程序示例 | [`apps/wechat-miniapp`](apps/wechat-miniapp/README.md) | 调用上面的 API；真机上线需要自己的域名和微信配置 |
+| 可选模型服务 | [`services/`](services) | GroundingDINO + SAM 2.1 主体分析等，独立启动 |
+| 算法对照页 | [`apps/demo/portfolio.html`](apps/demo/portfolio.html) | 六张合成测试图上对比基础采样和完整算法 |
+
+## 测试
+
+```sh
+pnpm test        # 单元测试
 pnpm typecheck
-pnpm test
-pnpm test:e2e
-~~~
+pnpm test:e2e    # 浏览器端到端测试（需要 Playwright Chromium）
+```
 
-按修改范围选择检查。Python 服务使用各自锁定环境；模型烟测与正式训练单独执行。自动化通过不表示真实图质量已经达标。
+远端开发、训练数据、教师图审核和各模型服务的说明见 [开发说明](docs/development.md) 和 [文档目录](docs/README.md)。
 
-## 文档入口
+## 许可
 
-- [文档目录](docs/README.md)：运行、接口、标注、数据与评测。
-- [架构](docs/architecture.md)：实际执行链路和模块边界。
-- [训练路线](docs/training.md)：两阶段任务、当前缺口与验收。
-- [Qwen 教师图下载](docs/qwen-teachers-1162.md)：1,162 张合格图、解压步骤、固定分组和 SHA-256 校验。
-- [教师审核](apps/teacher-review/README.md)和[独立眼睛标注](docs/region-annotation-guide.md)：两套不同的数据流程。
-- [产品 API](services/pattern-api/README.md)和[小程序](apps/wechat-miniapp/README.md)：手机客户端接入。
-- [数据处理](docs/privacy.md)：上传、保存、模型调用和删除边界。
-
-原图、标注、权重和实验结果不随 Git 分发。历史方案可从 Git 历史查阅，当前文档不保留旧实施日志。
+代码使用 [MIT](LICENSE)。示例照片保留各自的 CC 许可，见 [示例图库署名](apps/demo/assets/repository-samples/credits.html)。

@@ -1432,3 +1432,36 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
 .sample-expand { width: 100%; margin-top: 8px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-subtle); color: var(--accent); font: inherit; font-size: 11px; cursor: pointer; }
 .sample-expand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sample-credit { overflow-wrap: anywhere; line-height: 1.6; }
+
+/* Layout fixes (2026-11-28): keep the pattern in view while the long sidebars scroll,
+   and keep candidate counts on one line. Visual theme unchanged. */
+@media (min-width: 761px) {
+  .stage {
+    position: sticky;
+    top: 56px;
+    align-self: start;
+    height: calc(100dvh - 56px);
+  }
+  .canvas-shell { min-height: 0; }
+}
+.candidate-submeta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .candidate { flex: 0 0 112px; }
+}
+
+/* Dialogs on phones (2026-11-28): the redesign kept the desktop three-column grids,
+   which squeezed the analysis canvas to zero width and pushed the close button off screen.
+   These rules restore the earlier single-column phone layout. */
+@media (max-width: 760px) {
+  .analysis-debug-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(280px, 1fr) auto; }
+  .analysis-debug-layers { padding: 8px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .analysis-debug-layer-list { display: flex; width: max-content; gap: 4px; }
+  .analysis-debug-layer { min-width: 76px; text-align: center; }
+  .analysis-debug-workspace { padding: 8px; }
+  .analysis-debug-meta { max-height: 220px; border-left: 0; border-top: 1px solid var(--border); }
+  .preference-workbench-body { display: block; overflow: auto; }
+  .preference-candidate-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .preference-candidate-card { flex: 0 0 min(84vw, 390px); scroll-snap-align: start; }
+  .preference-inspector { border-left: 0; border-top: 1px solid var(--border); }
+  .mask-editor-footer { align-items: stretch; flex-direction: column; }
+}

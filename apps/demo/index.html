@@ -228,7 +228,7 @@
         <div class="toolbar-actions">
           <button class="text-button" id="compareOriginalButton" type="button" aria-pressed="false">对比</button>
           <button class="text-button" id="toggleBeadsButton" type="button" aria-pressed="false">圆珠</button>
-          <button class="text-button" id="openAnalysisDebugButton" type="button">图层</button>
+          <button class="text-button" id="openAnalysisDebugButton" type="button" title="分析图层" aria-label="分析图层">图层</button>
           <button class="icon-button" id="toggleGridButton" type="button" title="切换网格" aria-label="切换网格" aria-pressed="true">#</button>
           <div class="export-group">
             <select id="exportFormat" aria-label="导出格式">
@@ -549,7 +549,7 @@
       selectActivePreferencePair,
       selectPreferenceModelVersion,
       undoMaskEdit,
-    } from '/packages/pattern-core/dist/index.js'
+    } from '../../packages/pattern-core/dist/index.js'
     import {
       createInstancePromptFromLasso,
       createMaskEditorController,
@@ -1011,6 +1011,10 @@
         elements.modelRouteStatus.textContent = '检查中'
         return
       }
+      if (state.status === 'local-only') {
+        elements.modelRouteStatus.textContent = '浏览器本地运行 · 模型服务未接入'
+        return
+      }
       if (state.available === false) {
         elements.modelRouteStatus.textContent = '当前环境未接入'
         return
@@ -1035,7 +1039,8 @@
         aiHealth = await fetchAiHealth()
       } catch (error) {
         console.warn('AI health check failed', error)
-        aiHealth = { routes: {} }
+        // Static hosting (GitHub Pages) has no model server: the in-browser deterministic route still runs.
+        aiHealth = { routes: { deterministic: { available: true, status: 'local-only', providers: [] } } }
       }
       for (const option of elements.modelRouteSelect.options) {
         const availability = routeAvailability(aiHealth, option.value)

@@ -66,7 +66,8 @@
     "wechat:build": "pnpm build && tsc -p apps/wechat-miniapp/tsconfig.json",
     "test:demo": "pnpm --filter @ai-bead-pattern/demo test",
     "portfolio": "pnpm build && pnpm demo:quick",
-    "portfolio:export": "pnpm build && node scripts/benchmarks/portfolio.mjs"
+    "portfolio:export": "pnpm build && node scripts/benchmarks/portfolio.mjs",
+    "pages:build": "pnpm build:cpu && node scripts/pages/build-site.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",

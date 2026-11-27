@@ -10,7 +10,10 @@ test('switches MARD, Perler and generic catalogs and exports physical codes', as
   // Exercise catalog/export behavior through the actual deterministic route.
   await page.locator('#sizeControl [data-size="32"]').click()
   await page.locator('#refinementModeControl [data-refinement="fast"]').click()
-  for (const checkbox of await page.locator('#styleControl input:not([value="faithful"])').all()) await checkbox.uncheck()
+  // Style options are chips: the checkbox is visually hidden, so toggle through its label.
+  const extraStyles = page.locator('#styleControl .style-chip:has(input:checked:not([value="faithful"]))')
+  while (await extraStyles.count() > 0) await extraStyles.first().click()
+  await expect(page.locator('#styleControl input:checked')).toHaveCount(1)
   await page.selectOption('#modelRouteSelect', 'deterministic')
   await expect(page.locator('#downloadButton')).toBeEnabled({ timeout: 30_000 })
   await expect(page.locator('#paletteSelect')).toHaveValue('mard-291')

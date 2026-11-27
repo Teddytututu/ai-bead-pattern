@@ -52,3 +52,4 @@ work/mask-gate/
 /services/pattern-api/data/
 /apps/wechat-miniapp/vendor/
 /apps/wechat-miniapp/**/*.js
+_site/

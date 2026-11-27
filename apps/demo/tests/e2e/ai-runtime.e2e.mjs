@@ -36,6 +36,8 @@ test('keeps route controls and unavailable state readable on mobile', async ({ p
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/apps/demo/')
 
+  // The mobile layout puts the pattern first; route controls sit in the settings panel below it.
+  await page.locator('#modelRouteSelect').scrollIntoViewIfNeeded()
   await expect(page.locator('#modelRouteSelect')).toBeInViewport()
   await expect(page.locator('#modelRouteStatus')).toContainText(/已连接|检查中|不可用|分析中|分析完成|自动分割完成/)
   const layout = await page.evaluate(() => ({
