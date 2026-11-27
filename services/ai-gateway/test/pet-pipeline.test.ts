@@ -105,6 +105,7 @@ describe('pet pipeline regression', () => {
       candidate.rejectionReasons.includes('hard-feature-boundary'),
       candidate.rejectionReasons.join(', '),
     )
+    assert.equal(candidate.gridRefinement.mode, 'quality')
     assert.equal(candidate.valid, false)
     assert.ok(candidate.score.identity >= 0.5)
     assert.ok((candidate.score.identityAppearance ?? 0) >= 0.45)

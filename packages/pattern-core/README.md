@@ -11,7 +11,7 @@
 - 返回 recommended、bestEffort 或无有效候选，导出 SVG／材料 CSV 等核心格式。
 - adapt 对已有图纸的固定格与材料变化进行适配。
 
-算法版本为 0.12.0-source-sampling。生成入口移除眼、鼻、嘴等五官关键点和部件蒙版的引导：五官按输入像素统一采样、配色和清理，不预留五官颜色或格子，也不按五官完整性否决候选。主体蒙版、身体与耳朵等轮廓结构继续参与规划。来源分析由调用方保留，生成时过滤副本。
+算法版本为 0.12.1-material-checks。生成入口移除眼、鼻、嘴等五官关键点和部件蒙版的引导：五官按输入像素统一采样、配色和清理，不预留五官颜色或格子，也不按五官完整性否决候选。主体蒙版、身体与耳朵等轮廓结构继续参与规划。通用 importanceMap 仍参与统一采样。来源分析由调用方保留，生成时过滤副本。
 
 规则五官模板、模板搜索与补色已删除；不再接收 featureOverrides 或返回 featurePlacements。实验分析／规划接口继续接受关键点证据，用于独立研究与诊断。
 
@@ -34,6 +34,10 @@ const result = await createPatternAlgorithm().generate({
 })
 const candidate = result.recommended ?? result.bestEffort
 ~~~
+
+生成器完成全部清理和接缝改色后，按最终占用格核对 `palette.inventory`；超量候选带 `inventory-exceeded` 与逐色 `inventoryShortfalls`，不进入有效推荐。省略库存项表示不限量；独立 adapt 和导出入口不自动带入生成库存。颜色打印代码唯一，HEX 必须与整数 RGB 一致。
+
+可运行的文件解码与一致性检查见 [CPU 示例](../../examples/cpu-pattern/README.md)，人类规则与语义证据见 [规划示例](../../examples/human-planning/README.md)。
 
 调用方负责解析图片和明确处理 best-effort。完整类型以 [types.ts](src/types.ts)及[index.ts](src/index.ts)为准，实验规划接口位于 [experimental.ts](src/experimental.ts)。
 

@@ -3,6 +3,7 @@ export { planContours, resolveContourOptions } from './planning/contour-planner.
 export type { ContourPlan, ContourPlanningInput, ResolvedContourOptions } from './planning/contour-planner.js'
 export type { ColorFidelityDiagnostics, ColorStageError } from './planning/color-diagnostics.js'
 export { createPaletteVersion } from './palette.js'
+export { findInventoryShortfalls, type InventoryShortfall } from './inventory.js'
 export { mardFillPolicyVersion, isDeepSaturatedInk } from './planning/mard-fill-policy.js'
 export { createPatternDocument, patternMaterialsCsv, patternSvg, type PatternDocument } from './export.js'
 export {

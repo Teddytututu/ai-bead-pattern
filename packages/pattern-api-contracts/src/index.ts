@@ -5,6 +5,7 @@ export interface CreateJobRequest {
   imageId: string
   paletteId: string
   paletteVersion?: string
+  inventory?: Readonly<Record<string, number>>
   route: Route
   consentToRemoteAnalysis?: boolean
   failureMode: 'strict' | 'best-effort'
@@ -13,6 +14,7 @@ export interface CreateJobRequest {
 export interface CreateJobInput {
   imageId: string; paletteId?: string; paletteVersion?: string; route?: Route; failureMode?: 'strict' | 'best-effort'
   consentToRemoteAnalysis?: boolean
+  inventory?: Readonly<Record<string, number>>
   options?: {
     canvas?: { mode: 'auto' } | { mode: 'fixed'; size: { width: number; height: number } }
     maxColors?: number; maxCandidates?: number; styles?: PatternStyle[]
@@ -29,7 +31,7 @@ export interface JobView {
 }
 export interface ImageView { imageId: string; width: number; height: number; expiresAt: number }
 export interface SessionView { token: string; expiresAt: number }
-export interface CandidateView { id: string; style: string; valid: boolean; score: number; reasons: readonly string[]; pattern: PatternDocument; contourPlan?: PatternCandidate['contourPlan'] }
+export interface CandidateView { id: string; style: string; valid: boolean; score: number; reasons: readonly string[]; pattern: PatternDocument; contourPlan?: PatternCandidate['contourPlan']; inventoryShortfalls?: PatternCandidate['inventoryShortfalls'] }
 export interface ResultView {
   generationId: string; generationStatus: GenerationStatus; actualRoute: Route
   recommendedId?: string; bestEffortId?: string; candidates: CandidateView[]; warnings: string[]
@@ -64,8 +66,9 @@ function choice<T extends string>(value: unknown, values: readonly T[], label: s
   return value as T
 }
 export function parseCreateJob(input: unknown): CreateJobRequest {
-  const value = record(input, ['imageId', 'paletteId', 'paletteVersion', 'route', 'failureMode', 'options', 'consentToRemoteAnalysis'])
+  const value = record(input, ['imageId', 'paletteId', 'paletteVersion', 'route', 'failureMode', 'options', 'consentToRemoteAnalysis', 'inventory'])
   if (value.consentToRemoteAnalysis !== undefined && typeof value.consentToRemoteAnalysis !== 'boolean') throw new ContractError('Invalid remote analysis consent')
+  const inventory = value.inventory === undefined ? undefined : Object.fromEntries(Object.entries(record(value.inventory)).map(([colorId, quantity]) => [nonempty(colorId, 'inventory color'), integer(quantity, 0, Number.MAX_SAFE_INTEGER, 'inventory quantity')]))
   const raw = record(value.options ?? {}, ['canvas', 'maxColors', 'maxCandidates', 'styles', 'imageType', 'structure', 'optimization'])
   const canvas = record(raw.canvas ?? { mode: 'fixed', size: { width: 48, height: 48 } }, ['mode', 'size'])
   let chosenCanvas: PatternOptions['canvas']
@@ -91,6 +94,7 @@ export function parseCreateJob(input: unknown): CreateJobRequest {
   const optimization = record(raw.optimization ?? {}, ['refinementMode'])
   return {
     imageId: nonempty(value.imageId, 'imageId'), paletteId: nonempty(value.paletteId ?? 'mard-291', 'paletteId'),
+    ...(inventory === undefined ? {} : { inventory }),
     ...(value.paletteVersion === undefined ? {} : { paletteVersion: nonempty(value.paletteVersion, 'paletteVersion') }),
     route: choice(value.route ?? 'deterministic', ['deterministic', 'neural-analysis'], 'route'),
     ...(value.consentToRemoteAnalysis === undefined ? {} : { consentToRemoteAnalysis: value.consentToRemoteAnalysis as boolean }),

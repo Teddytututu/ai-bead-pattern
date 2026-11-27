@@ -1,0 +1,34 @@
+{
+  "inputFile": "kitten.jfif",
+  "inputSha256": "377478007fa4e733b954be957b1d445ef419d5e8e20511b8df86311251b3daa9",
+  "decodedWidth": 474,
+  "decodedHeight": 315,
+  "channels": 4,
+  "alphaMode": "mask",
+  "paletteId": "perler-123",
+  "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+  "options": {
+    "canvas": {
+      "mode": "fixed",
+      "size": {
+        "width": 32,
+        "height": 32
+      }
+    },
+    "maxColors": 12,
+    "maxCandidates": 1,
+    "styles": [
+      "faithful"
+    ],
+    "baseline": "mvp",
+    "structure": {
+      "valueMode": "preserve",
+      "valueStrength": 0,
+      "occupancyMode": "full-frame",
+      "contours": {
+        "external": false,
+        "internal": false
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "errors": [],
+  "summary": {
+    "status": "success",
+    "generationId": "8cab79a1f60d6bd93a0e5ac229f7085b",
+    "algorithmVersion": "0.12.1-material-checks",
+    "paletteId": "generic-24",
+    "paletteVersion": "sha256:97afc12f5b3fdd0dc2b355202a4d6c70ca01e98ffd4f9d4987f0f3f44f99eba3",
+    "inputSize": [
+      148,
+      148
+    ],
+    "gridSize": [
+      32,
+      32
+    ],
+    "totalBeads": 1024,
+    "materials": [
+      {
+        "colorId": "charcoal",
+        "count": 23
+      },
+      {
+        "colorId": "gray",
+        "count": 111
+      },
+      {
+        "colorId": "silver",
+        "count": 85
+      },
+      {
+        "colorId": "white",
+        "count": 467
+      },
+      {
+        "colorId": "cream",
+        "count": 87
+      },
+      {
+        "colorId": "skin",
+        "count": 88
+      },
+      {
+        "colorId": "tan",
+        "count": 14
+      },
+      {
+        "colorId": "lime",
+        "count": 88
+      },
+      {
+        "colorId": "green",
+        "count": 13
+      },
+      {
+        "colorId": "blue",
+        "count": 38
+      },
+      {
+        "colorId": "navy",
+        "count": 10
+      }
+    ],
+    "rejectionReasons": [],
+    "inventoryShortfalls": []
+  },
+  "csv": {
+    "ok": true,
+    "errors": []
+  },
+  "png": {
+    "ok": true,
+    "errors": [],
+    "width": 512,
+    "height": 512
+  },
+  "svg": {
+    "ok": true,
+    "errors": [],
+    "gridCells": 1024,
+    "printedCodes": 1024
+  }
+}

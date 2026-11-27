@@ -3,8 +3,10 @@ import { test } from 'node:test'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve, basename } from 'node:path'
+import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { createPatternApi } from '../dist/server.js'
+import { parseCreateJob } from '../../../packages/pattern-api-contracts/dist/index.js'
 const png = await sharp({ create: { width: 20, height: 10, channels: 4, background: '#fae0b0' } }).png().toBuffer()
 async function harness(t, options = {}) {
   const dataDir = await mkdtemp(join(tmpdir(), 'bead-api-'))
@@ -203,4 +205,60 @@ test('normalizes EXIF and alpha without filling transparent board cells', async 
   const doc = result.candidates[0].pattern
   assert.equal(doc.grid[0], -1); assert.ok(doc.totalBeads > 0 && doc.totalBeads < 1024)
   assert.equal(doc.totalBeads, doc.materials.reduce((n, m) => n + m.count, 0))
+})
+
+
+test('idempotent retries ignore contour property order but preserve parameter conflicts', async t => {
+  const h = await harness(t, { workerUrl: new URL('./fixtures/slow-worker.mjs', import.meta.url) }), token = await h.auth()
+  const imageId = (await h.upload(token)).json.data.imageId
+  const create = contours => h.call('/v1/pattern-jobs', { token, method: 'POST', key: 'contour-order',
+    data: { imageId, options: { structure: { contours } } } })
+  const first = await create({ external: true, internal: false })
+  const reordered = await create({ internal: false, external: true })
+  assert.equal(first.status, 202); assert.equal(reordered.status, 202)
+  assert.equal(reordered.json.data.jobId, first.json.data.jobId)
+  const changed = await create({ internal: true, external: true })
+  assert.equal(changed.status, 409); assert.equal(changed.json.error.code, 'IDEMPOTENCY_CONFLICT')
+})
+
+test('idempotency fingerprints saved by the previous version still accept exact retries', async t => {
+  const h = await harness(t, { workerUrl: new URL('./fixtures/slow-worker.mjs', import.meta.url) }), token = await h.auth()
+  const imageId = (await h.upload(token)).json.data.imageId
+  const data = { imageId, options: { structure: { contours: { internal: false, external: true } } } }
+  const create = input => h.call('/v1/pattern-jobs', { token, method: 'POST', key: 'legacy-order', data: input })
+  const first = await create(data)
+  const legacyFingerprint = createHash('sha256').update(JSON.stringify(parseCreateJob(data))).digest('hex')
+  h.api.store.db.prepare('UPDATE idempotency SET fingerprint=? WHERE key=?').run(legacyFingerprint, 'legacy-order')
+  const retried = await create(data)
+  assert.equal(retried.status, 202); assert.equal(retried.json.data.jobId, first.json.data.jobId)
+  const changed = await create({ ...data, options: { structure: { contours: { internal: true, external: true } } } })
+  assert.equal(changed.status, 409); assert.equal(changed.json.error.code, 'IDEMPOTENCY_CONFLICT')
+})
+
+
+test('inventory crosses HTTP, worker and final JSON warning export', async t => {
+  const h = await harness(t), token = await h.auth()
+  const imageId = (await h.upload(token)).json.data.imageId
+  const options = { canvas: { mode: 'fixed', size: { width: 32, height: 32 } }, maxCandidates: 1, styles: ['faithful'], structure: {valueMode: 'preserve', valueStrength: 0, outlineMode: 'off'} }
+  const baseline = (await h.call('/v1/pattern-jobs', {token, method:'POST', key:'inventory-base', data:{imageId,options}})).json.data.jobId
+  await h.done(baseline,token)
+  const original = (await h.call(`/v1/pattern-jobs/${baseline}/result`,{token})).json.data.candidates[0]
+  const material = original.pattern.materials.reduce((a,b)=>a.count>b.count?a:b)
+  const inventory = {[material.colorId]:1}
+  const submitted = await h.call('/v1/pattern-jobs',{token,method:'POST',key:'inventory-short',data:{imageId,options,inventory}})
+  assert.equal(submitted.status,202)
+  const id=submitted.json.data.jobId; await h.done(id,token)
+  const result=(await h.call(`/v1/pattern-jobs/${id}/result`,{token})).json.data
+  assert.equal(result.generationStatus,'best-effort'); const c=result.candidates[0]
+  assert.equal(c.valid,false); assert.ok(c.reasons.includes('inventory-exceeded'))
+  assert.equal(c.inventoryShortfalls[0].missing,material.count-1)
+  const path=`/v1/pattern-jobs/${id}/exports/${c.id}?format=json`
+  assert.equal((await h.call(path,{token})).status,409)
+  const exported=await h.call(path+'&acceptBestEffort=true',{token})
+  assert.equal(exported.status,200);assert.equal(exported.json.exportMode,'best-effort')
+  assert.deepEqual(exported.json.shortfalls,c.inventoryShortfalls)
+  assert.deepEqual(exported.json.grid,original.pattern.grid)
+  const invalid=await h.call('/v1/pattern-jobs',{token,method:'POST',key:'bad-stock',data:{imageId,inventory:{UNKNOWN:1}}})
+  assert.equal(invalid.status,422)
+  for (const quantity of [-1,0.5,'2',null]) assert.equal((await h.call('/v1/pattern-jobs',{token,method:'POST',key:'bad-'+String(quantity),data:{imageId,inventory:{[material.colorId]:quantity}}})).status,422)
 })

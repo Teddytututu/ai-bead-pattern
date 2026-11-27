@@ -1,4 +1,5 @@
 import type { BeadPattern } from './types.js'
+import { validatePaletteAppearance } from './palette.js'
 
 /** Portable, row-major document. -1 denotes empty board space. */
 export function createPatternDocument(pattern: BeadPattern) {
@@ -9,6 +10,7 @@ export function createPatternDocument(pattern: BeadPattern) {
   const colors = pattern.palette.map(color => ({ ...color, rgb: [...color.rgb] }))
   const indices = new Map(colors.map((color, index) => [color.id, index]))
   if (indices.size !== colors.length) throw new RangeError('Duplicate export palette id')
+  validatePaletteAppearance(pattern.palette)
   const grid: number[] = Array(width * height).fill(-1)
   const counts = new Map<string, number>()
   for (const cell of pattern.cells) {
@@ -27,7 +29,7 @@ export function createPatternDocument(pattern: BeadPattern) {
     schema: 'bead-pattern-document-v1' as const, width, height,
     paletteId: pattern.metadata.paletteId ?? 'custom', paletteVersion: pattern.metadata.paletteVersion ?? 'unknown',
     brand: pattern.metadata.paletteBrand ?? '', colors, grid, materials,
-    totalBeads: pattern.cells.length, metadata: { ...pattern.metadata },
+    totalBeads: pattern.cells.length, metadata: { ...pattern.metadata, totalBeads: pattern.cells.length },
   }
 }
 export type PatternDocument = ReturnType<typeof createPatternDocument>
@@ -42,6 +44,16 @@ export function patternMaterialsCsv(pattern: BeadPattern): string {
   return '\uFEFF' + [ ['brand', 'paletteId', 'paletteVersion', 'code', 'hex', 'count'],
     ...doc.materials.map(m => [doc.brand, doc.paletteId, doc.paletteVersion, m.code, m.hex, m.count]),
   ].map(row => row.map(quote).join(',')).join('\r\n') + '\r\n'
+}
+
+function labelColor([r = 0, g = 0, b = 0]: readonly number[]): string {
+  // W3C G18 relative luminance; choose the higher contrast black/white text.
+  const linear = (byte: number) => {
+    const value = byte / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  }
+  const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+  return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000' : '#fff'
 }
 
 export function patternSvg(pattern: BeadPattern): string {
@@ -66,8 +78,7 @@ export function patternSvg(pattern: BeadPattern): string {
     if (!/^#[0-9a-f]{6}$/i.test(fill)) throw new RangeError('Invalid export HEX')
     parts.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}" stroke="#aaa" stroke-width="0.5"/>`)
     if (color) {
-      const [r = 0, g = 0, b = 0] = color.rgb
-      parts.push(text(x + cell / 2, y + cell / 2 + 3, color.code ?? color.id, 7, r * .299 + g * .587 + b * .114 > 145 ? '#111' : '#fff', 'middle'))
+      parts.push(text(x + cell / 2, y + cell / 2 + 3, color.code ?? color.id, 7, labelColor(color.rgb), 'middle'))
     }
   })
   parts.push(text(24, legendY - 12, 'Color code / bead count', 13))

@@ -1,0 +1,246 @@
+{
+  "frog": {
+    "request": {
+      "inputFile": "frog.jpg",
+      "inputSha256": "157cf91f0b22c87de85c1686ae8a9f6a96ccc12c3b943a341393a9214f2072b4",
+      "decodedWidth": 148,
+      "decodedHeight": 148,
+      "channels": 4,
+      "alphaMode": "mask",
+      "paletteId": "perler-123",
+      "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+      "options": {
+        "canvas": {
+          "mode": "fixed",
+          "size": {
+            "width": 32,
+            "height": 32
+          }
+        },
+        "maxColors": 12,
+        "maxCandidates": 1,
+        "styles": [
+          "faithful"
+        ],
+        "baseline": "mvp",
+        "structure": {
+          "valueMode": "preserve",
+          "valueStrength": 0,
+          "occupancyMode": "full-frame",
+          "contours": {
+            "external": false,
+            "internal": false
+          }
+        }
+      }
+    },
+    "summary": {
+      "status": "success",
+      "generationId": "ecad3a4b63d82d50ccb6aedc858e9c82",
+      "algorithmVersion": "0.12.1-material-checks",
+      "paletteId": "perler-123",
+      "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+      "inputSize": [
+        148,
+        148
+      ],
+      "gridSize": [
+        32,
+        32
+      ],
+      "totalBeads": 1024,
+      "materials": [
+        {
+          "colorId": "80-15181",
+          "count": 40
+        },
+        {
+          "colorId": "80-15208",
+          "count": 2
+        },
+        {
+          "colorId": "80-15214",
+          "count": 81
+        },
+        {
+          "colorId": "80-15253",
+          "count": 53
+        },
+        {
+          "colorId": "80-15254",
+          "count": 65
+        },
+        {
+          "colorId": "80-15255",
+          "count": 94
+        },
+        {
+          "colorId": "80-15260",
+          "count": 42
+        },
+        {
+          "colorId": "80-19001",
+          "count": 458
+        },
+        {
+          "colorId": "80-19002",
+          "count": 55
+        },
+        {
+          "colorId": "80-19017",
+          "count": 54
+        },
+        {
+          "colorId": "80-19092",
+          "count": 45
+        },
+        {
+          "colorId": "PER17649",
+          "count": 35
+        }
+      ],
+      "rejectionReasons": [],
+      "inventoryShortfalls": []
+    },
+    "checks": {
+      "ok": true,
+      "errors": [],
+      "csv": {
+        "ok": true,
+        "errors": []
+      },
+      "png": {
+        "ok": true,
+        "errors": [],
+        "width": 512,
+        "height": 512
+      },
+      "svg": {
+        "ok": true,
+        "errors": [],
+        "gridCells": 1024,
+        "printedCodes": 1024
+      }
+    }
+  },
+  "kitten": {
+    "request": {
+      "inputFile": "kitten.jfif",
+      "inputSha256": "377478007fa4e733b954be957b1d445ef419d5e8e20511b8df86311251b3daa9",
+      "decodedWidth": 474,
+      "decodedHeight": 315,
+      "channels": 4,
+      "alphaMode": "mask",
+      "paletteId": "perler-123",
+      "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+      "options": {
+        "canvas": {
+          "mode": "fixed",
+          "size": {
+            "width": 32,
+            "height": 32
+          }
+        },
+        "maxColors": 12,
+        "maxCandidates": 1,
+        "styles": [
+          "faithful"
+        ],
+        "baseline": "mvp",
+        "structure": {
+          "valueMode": "preserve",
+          "valueStrength": 0,
+          "occupancyMode": "full-frame",
+          "contours": {
+            "external": false,
+            "internal": false
+          }
+        }
+      }
+    },
+    "summary": {
+      "status": "success",
+      "generationId": "fb0129360ff65b6f35ecd2a97c6ba101",
+      "algorithmVersion": "0.12.1-material-checks",
+      "paletteId": "perler-123",
+      "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+      "inputSize": [
+        474,
+        315
+      ],
+      "gridSize": [
+        32,
+        32
+      ],
+      "totalBeads": 672,
+      "materials": [
+        {
+          "colorId": "80-15205",
+          "count": 6
+        },
+        {
+          "colorId": "80-15208",
+          "count": 10
+        },
+        {
+          "colorId": "80-15260",
+          "count": 85
+        },
+        {
+          "colorId": "80-15262",
+          "count": 7
+        },
+        {
+          "colorId": "80-15267",
+          "count": 2
+        },
+        {
+          "colorId": "80-19001",
+          "count": 483
+        },
+        {
+          "colorId": "80-19012",
+          "count": 54
+        },
+        {
+          "colorId": "80-19021",
+          "count": 6
+        },
+        {
+          "colorId": "80-19035",
+          "count": 13
+        },
+        {
+          "colorId": "PER17652",
+          "count": 5
+        },
+        {
+          "colorId": "PER17666",
+          "count": 1
+        }
+      ],
+      "rejectionReasons": [],
+      "inventoryShortfalls": []
+    },
+    "checks": {
+      "ok": true,
+      "errors": [],
+      "csv": {
+        "ok": true,
+        "errors": []
+      },
+      "png": {
+        "ok": true,
+        "errors": [],
+        "width": 512,
+        "height": 512
+      },
+      "svg": {
+        "ok": true,
+        "errors": [],
+        "gridCells": 1024,
+        "printedCodes": 672
+      }
+    }
+  }
+}

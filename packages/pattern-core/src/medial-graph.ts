@@ -663,6 +663,8 @@ function pruneShortSpurs(
   snapDistance: number,
 ): { skeleton: Uint8Array; prunedSpurCount: number } {
   const skeleton = source.slice()
+  // Every branch length is non-negative; a zero threshold cannot remove a spur.
+  if (minimumLength === 0) return { skeleton, prunedSpurCount: 0 }
   const preservedClosedHoleCount = closedHoleCount(source, width, height)
   let prunedSpurCount = 0
   let changed = true

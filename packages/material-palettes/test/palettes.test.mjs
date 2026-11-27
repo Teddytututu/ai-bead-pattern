@@ -79,7 +79,7 @@ test('MARD automatic fill excludes H7 while retaining it in the complete catalog
 
 test('512 colors accepted, 513 rejected; used colors, blank cells and adaptation agree', async () => {
   const palette = await getPalette()
-  const expanded = { ...palette, id: 'expanded', version: undefined, colors: Array.from({ length: 512 }, (_, i) => ({ ...palette.colors[i % 291], id: `c${i}` })) }
+  const expanded = { ...palette, id: 'expanded', version: undefined, colors: Array.from({ length: 512 }, (_, i) => ({ ...palette.colors[i % 291], id: `c${i}`, code: `c${i}` })) }
   assert.equal((await algorithm.generate({ palette: expanded, image: image([palette.colors[0]]), options })).status, 'success')
   await assert.rejects(algorithm.generate({ palette: { ...expanded, colors: [...expanded.colors, { ...expanded.colors[0], id: 'overflow' }] }, image: image([palette.colors[0]]), options }), /limit/)
   assert.equal(patternLimits.maxPaletteColors, 512)

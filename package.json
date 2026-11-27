@@ -3,6 +3,9 @@
   "private": true,
   "packageManager": "pnpm@11.19.0",
   "scripts": {
+    "build:cpu": "pnpm --filter @ai-bead-pattern/pattern-core build && pnpm --filter @ai-bead-pattern/material-palettes build",
+    "example:cpu": "pnpm build:cpu && node examples/cpu-pattern/generate.mjs",
+    "check:pattern": "node examples/cpu-pattern/check.mjs",
     "build": "pnpm --filter @ai-bead-pattern/pattern-core build && pnpm --filter @ai-bead-pattern/material-palettes build && pnpm --filter @ai-bead-pattern/ai-gateway build && pnpm --filter @ai-bead-pattern/pattern-api-contracts build && pnpm --filter @ai-bead-pattern/wechat-client build && pnpm --filter @ai-bead-pattern/pattern-api build",
     "benchmark": "pnpm --filter @ai-bead-pattern/pattern-core benchmark",
     "benchmark:shape": "pnpm --filter @ai-bead-pattern/pattern-core benchmark:shape",
@@ -61,7 +64,9 @@
     "api:dev": "pnpm build && pnpm --filter @ai-bead-pattern/pattern-api start",
     "test:api": "pnpm build && pnpm --filter @ai-bead-pattern/pattern-api-contracts test && pnpm --filter @ai-bead-pattern/wechat-client test && pnpm --filter @ai-bead-pattern/pattern-api test",
     "wechat:build": "pnpm build && tsc -p apps/wechat-miniapp/tsconfig.json",
-    "test:demo": "pnpm --filter @ai-bead-pattern/demo test"
+    "test:demo": "pnpm --filter @ai-bead-pattern/demo test",
+    "portfolio": "pnpm build && pnpm demo:quick",
+    "portfolio:export": "pnpm build && node scripts/benchmarks/portfolio.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",

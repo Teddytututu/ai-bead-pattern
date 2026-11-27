@@ -9,7 +9,8 @@ import {
 } from './color.js'
 import { adaptPattern } from './adaptation.js'
 import { patternLimits } from './limits.js'
-import { createPaletteVersion } from './palette.js'
+import { createPaletteVersion, validatePaletteAppearance } from './palette.js'
+import { findInventoryShortfalls } from './inventory.js'
 import {
   applyArtDirectionImportance,
   enforceTileSeams,
@@ -368,6 +369,7 @@ function validateRequest(request: PatternGenerationRequest): void {
   if (colorIds.size !== request.palette.colors.length) {
     throw new RangeError('Palette color ids must be unique')
   }
+  validatePaletteAppearance(request.palette.colors)
   for (const color of request.palette.colors) {
     if (color.id.trim().length === 0) throw new RangeError('Palette color id is required')
     if (color.automaticMatch !== undefined && typeof color.automaticMatch !== 'boolean') throw new TypeError('Invalid automaticMatch')
@@ -2110,6 +2112,8 @@ function generateCandidate(
   const finalColorIds = tileSeams?.colorIds ?? preSeamColorIds
   const contourPlan = contourColors === undefined ? undefined : finalizeContourPlan(contourColors.plan, finalColorIds, selectedPalette, activeMask)
   const counts = materialCounts(finalColorIds, selectedPalette, activeMask)
+  // Planner checks do not cover ordinary sampling or later cleanup/seam edits.
+  const inventoryShortfalls = findInventoryShortfalls(counts, request.palette.inventory)
   const usedIds = new Set(counts.map((entry) => entry.colorId))
   const usedPalette = selectedPalette.filter((color) => usedIds.has(color.id))
   const cells: PatternCell[] = []
@@ -2308,6 +2312,7 @@ function generateCandidate(
     ...(frontColumnValid ? [] : ['pet-front-column']),
     ...petInstanceIntegrity.rejectionReasons,
     ...(semanticIdentityValid ? [] : ['pet-identity-low-similarity']),
+    ...(inventoryShortfalls.length === 0 ? [] : ['inventory-exceeded']),
   ])].sort()
   const artDirectionExecution = {
     enabled: explicitArtDirection,
@@ -2374,8 +2379,9 @@ function generateCandidate(
     generationId,
     variantId,
     style,
-    valid: context.canvasPlan.feasible && visibility.valid && identityValid,
+    valid: context.canvasPlan.feasible && visibility.valid && identityValid && inventoryShortfalls.length === 0,
     rejectionReasons,
+    ...(inventoryShortfalls.length === 0 ? {} : { inventoryShortfalls }),
     pattern: {
       width: size.width,
       height: size.height,
@@ -2518,7 +2524,7 @@ export class DeterministicPatternAlgorithm {
 
   constructor(config: { version?: string; clock?: () => number; yieldControl?: () => Promise<void> }) {
     this.engine = 'baseline'
-    this.version = config.version ?? '0.12.0-source-sampling'
+    this.version = config.version ?? '0.12.1-material-checks'
     this.#clock = config.clock ?? Date.now
     this.#yieldControl = config.yieldControl
   }

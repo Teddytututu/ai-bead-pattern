@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "errors": [],
+  "summary": {
+    "status": "success",
+    "generationId": "0e2eedaaa85ac37ba655a14752148e79",
+    "algorithmVersion": "0.12.1-material-checks",
+    "paletteId": "perler-123",
+    "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+    "inputSize": [
+      4,
+      4
+    ],
+    "gridSize": [
+      4,
+      4
+    ],
+    "totalBeads": 1,
+    "materials": [
+      {
+        "colorId": "PER17668",
+        "count": 1
+      }
+    ],
+    "rejectionReasons": [],
+    "inventoryShortfalls": []
+  },
+  "csv": {
+    "ok": true,
+    "errors": []
+  },
+  "png": {
+    "ok": true,
+    "errors": [],
+    "width": 64,
+    "height": 64
+  },
+  "svg": {
+    "ok": true,
+    "errors": [],
+    "gridCells": 16,
+    "printedCodes": 1
+  }
+}

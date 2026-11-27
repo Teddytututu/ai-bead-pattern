@@ -499,6 +499,8 @@ export interface PatternCandidate {
   style: PatternStyle
   valid: boolean
   rejectionReasons: readonly string[]
+  /** Final-grid deficits after all cleanup stages; no cells are silently recolored. */
+  inventoryShortfalls?: readonly import('./inventory.js').InventoryShortfall[]
   pattern: BeadPattern
   materialCounts: readonly MaterialCount[]
   metrics: GenerationMetrics

@@ -162,10 +162,10 @@ describe('V2 planning contracts', () => {
     )
   })
 
-  it('exposes the source-sampling release identity on the baseline engine', () => {
+  it('exposes the material-checks release identity on the baseline engine', () => {
     const algorithm = createPatternAlgorithm()
     assert.equal(algorithm.engine, 'baseline')
-    assert.equal(algorithm.version, '0.12.0-source-sampling')
+    assert.equal(algorithm.version, '0.12.1-material-checks')
   })
 
   it('rejects inconsistent region graphs', () => {

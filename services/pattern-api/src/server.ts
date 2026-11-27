@@ -12,6 +12,11 @@ import { Store, type Stored, type ImageRecord, type JobRecord, type SavedResult 
 const day = 24 * 60 * 60 * 1000
 const active = (job: JobRecord) => job.state === 'queued' || job.state === 'running'
 const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex')
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) => item !== null && typeof item === 'object' && !Array.isArray(item)
+    ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+    : item)
+}
 class HttpError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly retryable = false) { super(message) }
 }
@@ -262,10 +267,13 @@ export async function createPatternApi(options: ApiOptions) {
       }
       if (path === '/v1/pattern-jobs' && method === 'POST') {
         const input = parseCreateJob(await json(request)), key = nonempty(request.headers['idempotency-key'], 'Idempotency-Key')
-        const fingerprint = hash(JSON.stringify(input))
+        const fingerprint = hash(canonicalJson(input))
+        // Existing records retain their old raw-JSON hash until expiry; exact retries still work.
+        const legacyFingerprint = hash(JSON.stringify(input))
+        const matchesFingerprint = (value: unknown) => value === fingerprint || value === legacyFingerprint
         const prior = store.db.prepare('SELECT * FROM idempotency WHERE owner=? AND key=? AND expires>?').get(owner, key, now)
         if (prior) {
-          if (prior.fingerprint !== fingerprint) throw new HttpError(409, 'IDEMPOTENCY_CONFLICT', '同一幂等键的参数不同')
+          if (!matchesFingerprint(prior.fingerprint)) throw new HttpError(409, 'IDEMPOTENCY_CONFLICT', '同一幂等键的参数不同')
           return send(view(owned<JobRecord>('job', String(prior.jobId), owner)), 202)
         }
         const image = owned<ImageRecord>('image', input.imageId, owner)
@@ -275,7 +283,7 @@ export async function createPatternApi(options: ApiOptions) {
         // Recheck after asynchronous palette loading; retries must bypass current queue quotas.
         const raced = store.db.prepare('SELECT * FROM idempotency WHERE owner=? AND key=? AND expires>?').get(owner, key, now)
         if (raced) {
-          if (raced.fingerprint !== fingerprint) throw new HttpError(409, 'IDEMPOTENCY_CONFLICT', '同一幂等键的参数不同')
+          if (!matchesFingerprint(raced.fingerprint)) throw new HttpError(409, 'IDEMPOTENCY_CONFLICT', '同一幂等键的参数不同')
           return send(view(owned<JobRecord>('job', String(raced.jobId), owner)), 202)
         }
         if (input.options.maxColors > palette.automaticColorCount) throw new HttpError(422, 'COLOR_LIMIT', '用色数量超过当前色卡可自动匹配的颜色数')
@@ -287,6 +295,11 @@ export async function createPatternApi(options: ApiOptions) {
         const allJobs = store.list<JobRecord>('job'), mine = allJobs.filter(j => j.owner === owner && j.expiresAt > now)
         if (allJobs.filter(j => j.state === 'queued').length >= maxQueue || mine.filter(active).length >= 3 || mine.length >= 100) throw new HttpError(429, 'QUEUE_FULL', '任务数量已达上限，请稍后重试', true)
         const id = `job_${randomUUID()}`
+        if (input.inventory !== undefined) {
+          const ids = new Set(palette.colors.map(c => c.id))
+          if (Object.keys(input.inventory).some(id => !ids.has(id))) throw new HttpError(422, 'INVALID_INVENTORY_COLOR', '库存包含未知色号')
+          palette = { ...palette, inventory: input.inventory }
+        }
         const job: JobRecord = { id, owner, imageId: image.id, state: 'queued', stage: 'queued', request: { ...input, paletteVersion: palette.version }, palette, algorithmVersion, createdAt: now, updatedAt: now, expiresAt: now + ttl }
         // No await between idempotency lookup, ownership checks, quotas, and transaction writes.
         owned<ImageRecord>('image', image.id, owner)
@@ -315,7 +328,7 @@ export async function createPatternApi(options: ApiOptions) {
           if (saved.view.generationStatus === 'no-valid-candidate' || (!candidate.valid && (saved.view.generationStatus !== 'best-effort' || url.searchParams.get('acceptBestEffort') !== 'true'))) throw new HttpError(409, 'QUALITY_CONFIRMATION_REQUIRED', '此候选需确认质量后导出')
           const pattern = saved.patterns[candidate.id]!, format = url.searchParams.get('format') ?? 'png'
           let bytes: Buffer, type: string
-          if (format === 'json') { bytes = Buffer.from(JSON.stringify(candidate.pattern)); type = 'application/json' }
+          if (format === 'json') { bytes = Buffer.from(JSON.stringify({ ...candidate.pattern, ...(!candidate.valid ? { exportMode: 'best-effort', warnings: candidate.reasons, shortfalls: candidate.inventoryShortfalls ?? [] } : {}) })); type = 'application/json' }
           else if (format === 'csv') { bytes = Buffer.from(patternMaterialsCsv(pattern)); type = 'text/csv; charset=utf-8' }
           else if (format === 'png') { bytes = await sharp(Buffer.from(patternSvg(pattern))).png().toBuffer(); type = 'image/png' }
           else throw new HttpError(422, 'INVALID_FORMAT', '导出格式无效')

@@ -2233,7 +2233,7 @@
         selectCandidate(primary.id)
         renderCandidates()
         renderPreferencePanel()
-        elements.downloadButton.disabled = result.status !== 'success'
+        elements.downloadButton.disabled = result.status !== 'success' || primary.valid !== true
         const modeName = { mvp: '结构版', a1: '面积缩放', a0: '最近邻' }[selectedBaseline]
         if (result.status === 'success') {
           const shapeName = primary.metrics.shapeApplied ? '主体形状' : '全画面'
@@ -2269,6 +2269,7 @@
 
     function selectCandidate(id) {
       selectedCandidate = candidates.find((candidate) => candidate.id === id) ?? candidates[0] ?? null
+      elements.downloadButton.disabled = elements.stage.dataset.busy === 'true' || selectedCandidate?.valid !== true
       if (selectedCandidate === null) return
       renderPattern(selectedCandidate)
       renderMaterials(selectedCandidate)
@@ -2569,7 +2570,7 @@
     }
 
     async function downloadPattern() {
-      if (selectedCandidate === null || elements.downloadButton.disabled) return
+      if (selectedCandidate?.valid !== true || elements.downloadButton.disabled) return
       try { await downloadPatternFile(selectedCandidate.pattern, document.querySelector('#exportFormat').value) }
       catch (error) { setStatus(error.message, 'error') }
     }

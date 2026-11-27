@@ -18,7 +18,22 @@
 
 ## 运行
 
-Windows 配置了 SSH 入口时，先运行：
+### 首次体验
+
+准备 Node.js 24+ 和 pnpm，在仓库根目录执行：
+
+~~~sh
+pnpm install --frozen-lockfile
+pnpm portfolio
+~~~
+
+打开终端显示的本地地址，在路径后加上 `portfolio.html`，例如 `http://127.0.0.1:4173/apps/demo/portfolio.html`。选择示例、网格和颜色上限，即可比较两条确定性路线并导出图纸、色号用量和 JSON 网格。演示使用本地 CPU 与六张 CC0 原创合成测试图。
+
+完整工作台位于 `/apps/demo/`。运行 `pnpm portfolio:export` 可在 `output/portfolio/index.html` 查看六组离线对比及配套导出。算法案例与教师审核关系见 [作品演示](docs/portfolio.md)。
+
+### 配置了远端工作副本的开发者
+
+Windows 存在 `.tools/remote/connection.json` 时，先运行：
 
 ~~~powershell
 pwsh -NoProfile -File scripts/dev/remote.ps1 -Action status

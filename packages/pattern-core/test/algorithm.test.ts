@@ -1983,7 +1983,7 @@ describe('deterministic pattern algorithm', () => {
       palette: {
         ...palette,
         colors: palette.colors.map((color) => color.id === 'red'
-          ? { ...color, rgb: [254, 0, 0] as const }
+          ? { ...color, rgb: [254, 0, 0] as const, hex: '#fe0000' }
           : color),
       },
     })

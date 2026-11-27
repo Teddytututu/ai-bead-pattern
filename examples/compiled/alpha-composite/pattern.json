@@ -1,0 +1,101 @@
+{
+  "schema": "bead-pattern-document-v1",
+  "width": 4,
+  "height": 4,
+  "paletteId": "perler-123",
+  "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+  "brand": "Perler",
+  "colors": [
+    {
+      "id": "80-19001",
+      "code": "80-19001",
+      "name": "White",
+      "hex": "#eaefee",
+      "rgb": [
+        234,
+        239,
+        238
+      ],
+      "finish": "solid",
+      "automaticMatch": true,
+      "lab": [
+        94.05444275711525,
+        -1.8391140635938275,
+        -0.09863088641834938
+      ]
+    },
+    {
+      "id": "PER17668",
+      "code": "PER17668",
+      "name": "Lipstick",
+      "hex": "#f6383c",
+      "rgb": [
+        246,
+        56,
+        60
+      ],
+      "finish": "solid",
+      "automaticMatch": true,
+      "lab": [
+        54.81787237301528,
+        70.19483359919198,
+        43.74565905186439
+      ]
+    }
+  ],
+  "grid": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "materials": [
+    {
+      "colorId": "80-19001",
+      "code": "80-19001",
+      "hex": "#eaefee",
+      "count": 15
+    },
+    {
+      "colorId": "PER17668",
+      "code": "PER17668",
+      "hex": "#f6383c",
+      "count": 1
+    }
+  ],
+  "totalBeads": 16,
+  "metadata": {
+    "paletteId": "perler-123",
+    "paletteVersion": "sha256:4610b469045bcd2109722ed042adf4f194c7879bcbf9c96e519799abf37d5ff3",
+    "paletteBrand": "Perler",
+    "sourceWidth": 4,
+    "sourceHeight": 4,
+    "totalBeads": 16,
+    "generatedAt": 0,
+    "algorithmVersion": "0.12.1-material-checks",
+    "aiEnhanced": false,
+    "style": "faithful",
+    "baseline": "mvp",
+    "engine": "baseline",
+    "valueMode": "preserve",
+    "valueStrength": 0,
+    "outlineMode": "off",
+    "contours": {
+      "external": false,
+      "internal": false,
+      "mode": "off"
+    }
+  }
+}
