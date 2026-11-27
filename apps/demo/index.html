@@ -4,675 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23d6534d' d='M0 0h3v3H0zM6 0h3v3H6zM3 3h3v3H3zM0 6h3v3H0zM6 6h3v3H6z'/%3E%3Cpath fill='%23287d73' d='M3 0h3v3H3zM0 3h3v3H0zM6 3h3v3H6zM3 6h3v3H3z'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Ccircle cx='1.5' cy='1.5' r='1.2' fill='%23111318'/%3E%3Ccircle cx='7.5' cy='1.5' r='1.2' fill='%23f59e0b'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.2' fill='%23111318'/%3E%3Ccircle cx='1.5' cy='7.5' r='1.2' fill='%23e5484d'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2' fill='%23111318'/%3E%3C/svg%3E">
   <title>拼豆工作台</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #eef0ed;
-      --surface: #ffffff;
-      --surface-alt: #f7f8f6;
-      --text: #1e2224;
-      --muted: #697176;
-      --border: #d8ddda;
-      --border-strong: #b9c1bd;
-      --accent: #d6534d;
-      --accent-hover: #bd413c;
-      --teal: #287d73;
-      --yellow: #e3b83f;
-      --focus: #176f9c;
-      --radius: 6px;
-      --shadow: 0 8px 28px rgba(28, 36, 34, 0.08);
-      font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-synthesis: none;
-    }
-
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-
-    html, body { margin: 0; min-height: 100%; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    button, input { font: inherit; }
-
-    button, label, input[type="range"] { -webkit-tap-highlight-color: transparent; }
-
-    button:focus-visible,
-    input:focus-visible,
-    label:has(input:focus-visible) {
-      outline: 3px solid color-mix(in srgb, var(--focus) 35%, transparent);
-      outline-offset: 2px;
-    }
-
-    .app-header {
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2px;
-    }
-
-    .brand-mark span { border-radius: 2px; }
-    .brand-mark span:nth-child(1), .brand-mark span:nth-child(5), .brand-mark span:nth-child(9) { background: var(--accent); }
-    .brand-mark span:nth-child(2), .brand-mark span:nth-child(6), .brand-mark span:nth-child(7) { background: var(--teal); }
-    .brand-mark span:nth-child(3), .brand-mark span:nth-child(4), .brand-mark span:nth-child(8) { background: var(--yellow); }
-
-    h1 { font-size: 17px; line-height: 1.2; margin: 0; font-weight: 700; white-space: nowrap; }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--teal); }
-    #statusText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .status[data-state="busy"] .status-dot { background: var(--yellow); animation: pulse 0.9s ease-in-out infinite alternate; }
-    .status[data-state="error"] .status-dot { background: var(--accent); }
-    .status[data-state="warning"] .status-dot { background: #c47b18; }
-
-    @keyframes pulse { to { opacity: 0.35; } }
-
-    .workspace {
-      min-height: calc(100vh - 58px);
-      display: grid;
-      grid-template-columns: 286px minmax(390px, 1fr) 306px;
-      max-width: 1600px;
-      margin: 0 auto;
-    }
-
-    .sidebar, .inspector {
-      background: var(--surface);
-      min-width: 0;
-      overflow: auto;
-    }
-
-    .sidebar { border-right: 1px solid var(--border); }
-    .inspector { border-left: 1px solid var(--border); }
-
-    .section { padding: 16px; border-bottom: 1px solid var(--border); }
-    .section:last-child { border-bottom: 0; }
-
-    .section-title {
-      margin: 0 0 11px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .upload-row { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
-
-    .source-preview {
-      width: 72px;
-      height: 72px;
-      display: block;
-      object-fit: cover;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-
-    .file-meta { min-width: 0; }
-    .file-name { margin: 0 0 3px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .analysis-source { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
-
-    .file-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 34px;
-      padding: 0 11px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      cursor: pointer;
-      font-weight: 650;
-    }
-
-    .file-button:hover { background: var(--surface-alt); }
-    .file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .file-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    button.file-button { color: var(--text); }
-
-    .model-route-control {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 6px 10px;
-      align-items: center;
-      margin-top: 12px;
-    }
-
-    .model-route-control label { font-size: 12px; font-weight: 650; }
-    .model-route-control select {
-      width: 100%;
-      min-width: 0;
-      height: 34px;
-      padding: 0 28px 0 9px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-    }
-    .model-route-status { margin: 0; color: var(--muted); font-size: 11px; text-align: right; }
-
-    .control-group { display: grid; gap: 8px; margin-top: 15px; }
-    .control-group:first-child { margin-top: 0; }
-    .control-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 650; }
-    .control-value { color: var(--muted); font-variant-numeric: tabular-nums; }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .segmented.three { grid-template-columns: repeat(3, 1fr); }
-    .segmented.two { grid-template-columns: repeat(2, 1fr); }
-
-    .segmented button {
-      height: 34px;
-      border: 0;
-      border-right: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .segmented button:last-child { border-right: 0; }
-    .segmented button[aria-pressed="true"] { background: var(--text); color: #fff; font-weight: 700; }
-    .segmented button:disabled { opacity: 0.45; cursor: default; }
-
-    input[type="range"] { width: 100%; accent-color: var(--accent); }
-
-    .check-list { display: grid; gap: 8px; }
-    .check-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
-    .check-item input { width: 17px; height: 17px; accent-color: var(--teal); }
-
-    .switch {
-      width: 40px;
-      height: 22px;
-      position: relative;
-      flex: 0 0 auto;
-    }
-
-    .switch input { position: absolute; opacity: 0; }
-    .switch-track { position: absolute; inset: 0; border-radius: 11px; background: #c8cecb; transition: background 140ms ease; }
-    .switch-track::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform 140ms ease; }
-    .switch input:checked + .switch-track { background: var(--teal); }
-    .switch input:checked + .switch-track::after { transform: translateX(18px); }
-
-    .generate-button {
-      width: 100%;
-      height: 42px;
-      border: 0;
-      border-radius: var(--radius);
-      background: var(--accent);
-      color: #fff;
-      font-weight: 750;
-      cursor: pointer;
-    }
-
-    .generate-button:hover { background: var(--accent-hover); }
-    .generate-button:disabled { opacity: 0.55; cursor: wait; }
-
-    .mask-gate-panel { border-left: 3px solid var(--teal); }
-    .mask-gate-sample { margin: -4px 0 12px; color: var(--muted); font-size: 12px; }
-    .mask-gate-fieldset { margin: 12px 0 0; padding: 0; border: 0; }
-    .mask-gate-fieldset legend { margin-bottom: 7px; font-weight: 700; }
-    .mask-gate-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .mask-gate-option {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 5px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      color: var(--muted);
-      cursor: pointer;
-      text-align: center;
-    }
-    .mask-gate-option:has(input:checked) { border-color: var(--text); color: var(--text); font-weight: 700; }
-    .mask-gate-option input { width: 15px; height: 15px; accent-color: var(--teal); }
-    .mask-gate-actions { display: grid; gap: 8px; margin-top: 14px; }
-    .mask-gate-status { margin: 0; min-height: 18px; color: var(--muted); font-size: 11px; }
-    .mask-gate-rater { display: grid; gap: 5px; margin: 10px 0 4px; font-size: 11px; color: var(--muted); }
-    .mask-gate-rater input {
-      min-width: 0; height: 34px; padding: 0 9px; border: 1px solid var(--border);
-      border-radius: 4px; background: var(--surface); color: var(--text); font: inherit;
-    }
-    .mask-gate-primary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-    .mask-gate-primary-actions .wide { grid-column: 1 / -1; }
-    .mask-gate-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .mask-gate-variant { display: grid; gap: 5px; margin: 0; text-align: center; font-size: 11px; font-weight: 700; }
-    .mask-gate-variant canvas {
-      display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--border);
-      background: #f5f5f2;
-    }
-
-    .stage {
-      min-width: 0;
-      display: grid;
-      grid-template-rows: auto 1fr;
-      background: #dfe3df;
-    }
-
-    .stage-toolbar {
-      min-height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 14px;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .stage-meta { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-    .stage-title { margin: 0; font-size: 15px; }
-    .stage-detail { color: var(--muted); font-size: 12px; white-space: nowrap; }
-
-    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .icon-button {
-      width: 34px;
-      height: 34px;
-      display: inline-grid;
-      place-items: center;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .icon-button:hover { background: var(--surface-alt); }
-    .icon-button:disabled { opacity: 0.4; cursor: default; }
-
-    .mask-editor-dialog {
-      width: min(1080px, calc(100vw - 32px));
-      height: min(820px, calc(100dvh - 32px));
-      padding: 0;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 24px 72px rgba(24, 30, 29, 0.24);
-    }
-
-    .mask-editor-dialog::backdrop { background: rgba(23, 29, 28, 0.58); }
-
-    .mask-editor-layout {
-      height: 100%;
-      min-height: 0;
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
-    }
-
-    .mask-editor-header,
-    .mask-editor-footer {
-      min-height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      background: var(--surface);
-    }
-
-    .mask-editor-header { border-bottom: 1px solid var(--border); }
-    .mask-editor-footer { border-top: 1px solid var(--border); }
-    .mask-editor-title { margin: 0; font-size: 16px; }
-    .mask-editor-detail { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-    .mask-editor-header p { margin: 2px 0 0; }
-
-    .mask-editor-tools {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      min-height: 54px;
-      padding: 8px 14px;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .mask-tool-group { display: flex; align-items: center; gap: 6px; }
-    .mask-tool-label { color: var(--muted); font-size: 11px; font-weight: 700; }
-    .mask-snap-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-size: 12px; font-weight: 700; cursor: pointer; }
-    .mask-snap-toggle input { width: 16px; height: 16px; accent-color: #177eff; }
-    .mask-snap-toggle:has(input:disabled) { cursor: default; color: var(--teal); }
-    .mask-segmented { display: grid; grid-auto-flow: column; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
-    .mask-segmented button { min-width: 58px; height: 32px; padding: 0 10px; border: 0; border-right: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
-    .mask-segmented button:last-child { border-right: 0; }
-    .mask-segmented button[aria-pressed="true"] { background: var(--text); color: #fff; font-weight: 700; }
-    #maskModeControl button[data-mask-mode="select"][aria-pressed="true"] { background: #9b7410; }
-    #maskModeControl button[data-mask-mode="add"][aria-pressed="true"] { background: #177eff; }
-    #maskModeControl button[data-mask-mode="erase"][aria-pressed="true"] { background: #e23643; }
-    .mask-editor-dialog[data-mask-mode="select"] #maskEditorCanvas { cursor: crosshair; }
-    .mask-editor-dialog[data-mask-mode="add"] #maskEditorCanvas { cursor: crosshair; }
-    .mask-editor-dialog[data-mask-mode="erase"] #maskEditorCanvas { cursor: cell; }
-
-    .mask-editor-workspace {
-      min-height: 0;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      padding: 16px;
-      background: #d9ddda;
-    }
-
-    .mask-editor-canvas-frame {
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
-      display: grid;
-      place-items: center;
-    }
-
-    #maskEditorCanvas {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 100%;
-      background: var(--surface-alt);
-      border: 0;
-      outline: 1px solid var(--border-strong);
-      box-shadow: var(--shadow);
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .mask-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; }
-    .mask-legend-item { display: inline-flex; align-items: center; gap: 5px; }
-    .mask-legend-swatch { width: 12px; height: 12px; border-radius: 2px; }
-    .mask-legend-swatch.base { background: rgba(24, 169, 133, 0.86); }
-    .mask-legend-swatch.add { background: rgba(23, 126, 255, 0.96); }
-    .mask-legend-swatch.erase { background: rgba(236, 54, 63, 0.96); }
-    .mask-legend-swatch.live { background: rgba(255, 206, 64, 0.96); border: 1px solid #8b6b08; }
-
-    .text-button {
-      min-height: 34px;
-      padding: 0 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .text-button:hover { background: var(--surface-alt); }
-    .text-button.primary { border-color: var(--teal); background: var(--teal); color: #fff; }
-    .text-button.primary:hover { background: #216b63; }
-    .text-button:disabled { opacity: 0.45; cursor: default; }
-
-    .analysis-debug-dialog {
-      width: min(1180px, calc(100vw - 32px));
-      height: min(820px, calc(100dvh - 32px));
-      padding: 0;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 24px 72px rgba(24, 30, 29, 0.24);
-    }
-
-    .analysis-debug-dialog::backdrop { background: rgba(23, 29, 28, 0.58); }
-
-    .analysis-debug-layout { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-    .analysis-debug-header {
-      min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 14px; border-bottom: 1px solid var(--border);
-    }
-    .analysis-debug-header h2 { margin: 0; font-size: 16px; }
-    .analysis-debug-body { min-height: 0; display: grid; grid-template-columns: 154px minmax(0, 1fr) 270px; }
-    .analysis-debug-layers { min-width: 0; padding: 12px; border-right: 1px solid var(--border); overflow: auto; }
-    .analysis-debug-layer-list { display: grid; gap: 4px; }
-    .analysis-debug-layer {
-      min-height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px;
-      background: transparent; color: var(--muted); text-align: left; cursor: pointer;
-    }
-    .analysis-debug-layer:hover { background: var(--surface-alt); color: var(--text); }
-    .analysis-debug-layer[aria-pressed="true"] { border-color: var(--border-strong); background: var(--text); color: #fff; font-weight: 700; }
-    .analysis-debug-layer:disabled { opacity: 0.38; cursor: default; }
-    .analysis-debug-workspace { min-width: 0; min-height: 0; display: grid; place-items: center; padding: 16px; overflow: hidden; background: #d9ddda; }
-    .analysis-debug-canvas-frame { width: 100%; height: 100%; min-width: 0; min-height: 0; display: grid; place-items: center; }
-    #analysisDebugCanvas {
-      display: block; width: auto; height: auto; max-width: 100%; max-height: 100%;
-      background: var(--surface-alt); outline: 1px solid var(--border-strong); box-shadow: var(--shadow);
-    }
-    .analysis-debug-meta { min-width: 0; padding: 14px; border-left: 1px solid var(--border); overflow: auto; }
-    .analysis-debug-meta h3 { margin: 0 0 12px; font-size: 15px; }
-    .analysis-debug-list { margin: 0; display: grid; gap: 10px; }
-    .analysis-debug-list div { min-width: 0; }
-    .analysis-debug-list dt { color: var(--muted); font-size: 11px; font-weight: 700; }
-    .analysis-debug-list dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-    .analysis-debug-landmark { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .analysis-debug-landmark h4 { margin: 0 0 5px; font-size: 13px; }
-    .analysis-debug-landmark p { margin: 3px 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
-
-    .canvas-shell {
-      min-height: 0;
-      display: grid;
-      place-items: start center;
-      padding: 22px;
-      overflow: auto;
-    }
-
-    .pattern-frame {
-      width: min(100%, 760px);
-      aspect-ratio: 1;
-      display: grid;
-      place-items: center;
-      background: #f8f8f5;
-      border: 1px solid #cbd0cc;
-      box-shadow: var(--shadow);
-      padding: 14px;
-    }
-
-    #patternCanvas { width: auto; height: auto; max-width: 100%; max-height: 100%; display: block; image-rendering: pixelated; }
-    .stage[data-busy="true"] #patternCanvas { opacity: 0.38; }
-
-    .candidate-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-
-    .candidate {
-      min-width: 0;
-      padding: 5px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-      cursor: pointer;
-    }
-
-    .candidate:hover { border-color: var(--border-strong); }
-    .candidate[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .candidate canvas { width: 100%; height: auto; display: block; background: var(--surface-alt); image-rendering: pixelated; }
-    .candidate-name { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; text-align: center; }
-
-    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    .summary-item { min-width: 0; padding: 9px 7px; background: var(--surface-alt); text-align: center; }
-    .summary-value { display: block; font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
-    .summary-label { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
-
-    .diagnostic-list { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--border); }
-    .diagnostic-list div {
-      min-width: 0; min-height: 34px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px; align-items: center; border-bottom: 1px solid var(--border);
-    }
-    .diagnostic-list dt { color: var(--muted); font-size: 11px; }
-    .diagnostic-list dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-
-    .preference-controls { display: grid; gap: 10px; }
-    .preference-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .preference-variant { min-width: 0; display: grid; gap: 5px; margin: 0; text-align: center; font-size: 11px; font-weight: 700; }
-    .preference-variant canvas {
-      display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--border);
-      background: var(--surface-alt); image-rendering: pixelated;
-    }
-    .preference-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .preference-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 11px; }
-
-    .preference-workbench-dialog {
-      width: min(1480px, calc(100vw - 24px)); height: min(900px, calc(100dvh - 24px));
-      max-width: none; max-height: none; padding: 0; border: 1px solid var(--border-strong);
-      border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
-    }
-    .preference-workbench-dialog::backdrop { background: rgba(25, 30, 29, .52); }
-    .preference-workbench-layout { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-    .preference-workbench-header, .preference-workbench-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-alt);
-    }
-    .preference-workbench-footer { border-top: 1px solid var(--border); border-bottom: 0; }
-    .preference-workbench-title { margin: 0; font-size: 15px; }
-    .preference-workbench-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
-    .preference-review-area { min-width: 0; min-height: 0; overflow: auto; padding: 12px; background: #e5e8e4; }
-    .preference-source-strip { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; }
-    .preference-source-strip canvas { width: 112px; height: 112px; object-fit: contain; background: #fff; border: 1px solid var(--border); }
-    .preference-source-identity { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-    .preference-layer-control { display: flex; flex-wrap: wrap; gap: 1px; margin-bottom: 10px; }
-    .preference-layer-control button { min-height: 32px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
-    .preference-layer-control button[aria-pressed="true"] { background: var(--text); color: #fff; }
-    .preference-workbench-hint { margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--accent); background: #f8faf7; color: var(--text); font-size: 12px; line-height: 1.45; }
-    .preference-candidate-grid { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 10px; align-items: start; }
-    .preference-candidate-card { min-width: 0; display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border); background: var(--surface); }
-    .preference-candidate-card[data-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .preference-candidate-card[data-selected="true"] .preference-candidate-header { color: var(--accent); }
-    .preference-candidate-card[data-selected="true"] .preference-candidate-canvas { outline: 3px solid color-mix(in srgb, var(--accent) 65%, transparent); outline-offset: 2px; }
-    .preference-candidate-header { min-height: 32px; border: 0; background: transparent; text-align: left; font-weight: 700; cursor: pointer; }
-    .preference-candidate-canvas { display: block; max-width: none; height: auto; image-rendering: pixelated; background: #fff; cursor: crosshair; transform-origin: top left; }
-    .preference-candidate-meta { margin: 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
-    .preference-inspector { min-height: 0; overflow: auto; border-left: 1px solid var(--border); background: var(--surface); }
-    .preference-pane { padding: 12px; border-bottom: 1px solid var(--border); }
-    .preference-pane h3 { margin: 0 0 9px; font-size: 12px; color: var(--muted); }
-    .preference-axis-scores { display: grid; gap: 5px; }
-    .preference-axis-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 30px; gap: 7px; align-items: center; font-size: 11px; }
-    .preference-axis-row output { text-align: right; font-variant-numeric: tabular-nums; }
-    .preference-issue-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-    .preference-tag { min-height: 30px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); color: var(--muted); cursor: pointer; }
-    .preference-tag[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); font-weight: 700; box-shadow: inset 0 0 0 1px var(--accent); }
-    .preference-issue-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
-    .preference-issue-settings label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; }
-    .preference-issue-settings textarea { grid-column: 1 / -1; min-height: 58px; resize: vertical; padding: 7px; border: 1px solid var(--border); font: inherit; }
-    .preference-issue-list { display: grid; gap: 4px; margin-top: 8px; }
-    .preference-issue-row { min-height: 30px; padding: 5px 7px; border: 1px solid var(--border); background: var(--surface-alt); text-align: left; cursor: pointer; }
-    .preference-empty { margin: 0; color: var(--muted); font-size: 11px; }
-    .preference-composite { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .preference-composite label { display: inline-flex; gap: 4px; align-items: center; }
-    .preference-full-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
-    .preference-learning-list { margin: 0; display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
-    .preference-learning-list div { min-width: 0; display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; padding: 6px 7px; background: var(--surface-alt); }
-    .preference-learning-list dt { color: var(--muted); font-size: 10px; }
-    .preference-learning-list dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 10px; font-variant-numeric: tabular-nums; }
-    .preference-learning-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
-    .preference-progress-wrap { min-width: 220px; display: grid; grid-template-columns: minmax(100px, 1fr) auto; gap: 8px; align-items: center; }
-    .preference-progress-wrap progress { width: 100%; accent-color: var(--teal); }
-    .preference-progress-text, .preference-workbench-status { color: var(--muted); font-size: 11px; }
-    .preference-footer-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .material-list { display: grid; gap: 1px; max-height: 330px; overflow: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .material-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 34px; padding: 5px 2px; border-bottom: 1px solid var(--border); }
-    .material-row:last-child { border-bottom: 0; }
-    .swatch { width: 18px; height: 18px; border: 1px solid rgba(0,0,0,.18); border-radius: 3px; }
-    .material-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .material-count { font-variant-numeric: tabular-nums; font-weight: 700; }
-
-    .empty { min-height: 92px; display: grid; place-items: center; color: var(--muted); text-align: center; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-
-    @media (max-width: 1120px) {
-      .workspace { grid-template-columns: 260px minmax(360px, 1fr); }
-      .inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; }
-      .inspector .section:first-child { grid-column: 1 / -1; }
-      .inspector .section { border-bottom: 0; border-right: 1px solid var(--border); }
-      .inspector .section:last-child { border-right: 0; }
-    }
-
-    @media (max-width: 760px) {
-      .app-header { gap: 12px; padding: 0 12px; }
-      .brand { flex: 0 0 auto; }
-      .status { max-width: 58%; font-size: 11px; }
-      .workspace { display: block; }
-      .sidebar, .inspector { border: 0; overflow: visible; }
-      .sidebar { border-bottom: 1px solid var(--border); }
-      .stage { min-height: 560px; }
-      .canvas-shell { padding: 12px; }
-      .pattern-frame { padding: 8px; }
-      .inspector { display: block; }
-      .inspector .section:first-child { grid-column: auto; }
-      .inspector .section { border-right: 0; border-bottom: 1px solid var(--border); }
-      .candidate-list { grid-template-columns: repeat(4, minmax(72px, 1fr)); overflow-x: auto; }
-      .preference-workbench-dialog { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
-      .preference-workbench-body { display: block; overflow: auto; }
-      .preference-review-area { overflow: visible; }
-      .preference-candidate-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
-      .preference-candidate-card { flex: 0 0 min(84vw, 390px); scroll-snap-align: start; }
-      .preference-inspector { border-left: 0; border-top: 1px solid var(--border); overflow: visible; }
-      .preference-workbench-footer { align-items: flex-start; flex-direction: column; }
-      .preference-progress-wrap { width: 100%; }
-      .mask-editor-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0; }
-      .mask-editor-tools { align-items: flex-start; }
-      .mask-editor-workspace { padding: 8px; }
-      .mask-editor-footer { align-items: stretch; flex-direction: column; }
-      .mask-editor-footer .primary { width: 100%; }
-      .analysis-debug-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0; }
-      .analysis-debug-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(280px, 1fr) auto; }
-      .analysis-debug-layers { padding: 8px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
-      .analysis-debug-layer-list { display: flex; width: max-content; gap: 4px; }
-      .analysis-debug-layer { min-width: 76px; text-align: center; }
-      .analysis-debug-workspace { padding: 8px; }
-      .analysis-debug-meta { max-height: 220px; border-left: 0; border-top: 1px solid var(--border); }
-    }
-
-    @media (max-width: 420px) {
-      .stage-toolbar { align-items: flex-start; }
-      .stage-meta { display: grid; gap: 1px; }
-      .stage { min-height: 470px; }
-      .candidate-list { grid-template-columns: repeat(3, minmax(76px, 1fr)); }
-      .section { padding: 14px 12px; }
-      .sidebar .section:nth-child(3) .check-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .sidebar .section:nth-child(3) .check-item { justify-content: flex-start; flex-direction: row-reverse; }
-      .sidebar .section:nth-child(4) .check-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
-    }
-    .product-mask-tools p { font-size: 12px; color: var(--muted); line-height: 1.7; }
-    .mask-subtools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-    .mask-subtools button { justify-content: center; }
-    .product-mask-tools .mask-tool-note { font-size: 11px; }
-  </style>
+  <link rel="stylesheet" href="./src/workbench.css">
 </head>
 <body>
   <header class="app-header">
@@ -682,52 +16,48 @@
       </div>
       <h1>拼豆工作台</h1>
     </div>
-    <button class="secondary" id="annotationWorkspace" type="button" hidden>训练数据标注 ↗</button>
-    <div class="status" id="status" data-state="busy" role="status" aria-live="polite">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span id="statusText">正在准备</span>
+
+    <div class="header-right">
+      <a class="nav-link" href="./portfolio.html">算法演示</a>
+      <button class="nav-link" id="themeToggleButton" type="button" aria-label="切换明暗主题">深色</button>
+      <button class="nav-link" id="annotationWorkspace" type="button" hidden>训练标注 ↗</button>
+      <div class="status" id="status" data-state="busy" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在准备</span>
+      </div>
     </div>
   </header>
 
   <main class="workspace">
     <aside class="sidebar" aria-label="生成设置">
       <section class="section">
-        <h2 class="section-title">图片</h2>
-        <div class="upload-row">
+        <div class="upload-row" id="uploadDropzone">
           <canvas class="source-preview" id="sourcePreview" width="144" height="144" aria-label="原图预览"></canvas>
           <div class="file-meta">
             <p class="file-name" id="fileName">示例猫咪</p>
             <p class="analysis-source" id="analysisSource" aria-live="polite">透明通道</p>
-            <div class="file-actions">
-              <label class="file-button">
-                <span aria-hidden="true">＋</span>
-                选择图片
-                <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
-              </label>
-            </div>
           </div>
+          <label class="file-button">
+            换图
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
+          </label>
         </div>
-        <div class="model-route-control">
-          <label for="modelRouteSelect">模型路线</label>
-          <p class="model-route-status" id="modelRouteStatus" aria-live="polite">检查中</p>
-          <select id="modelRouteSelect" aria-describedby="modelRouteStatus">
-            <option value="deterministic">确定性基线</option>
-            <option value="neural-analysis" disabled>BiRefNet 神经分析</option>
-            <option value="learned-pixelization" disabled>学习像素化</option>
-            <option value="generative-proposal" disabled>生成式提案</option>
-          </select>
-        </div>
-      </section>
 
-      <section class="section product-mask-tools" id="maskTools" aria-label="工作台蒙版">
-        <h2 class="section-title">蒙版</h2>
-        <p>辅助确定主体和眼睛的生成区域。</p>
-        <div class="mask-subtools">
+        <div class="mask-subtools" id="maskTools" aria-label="工作台蒙版">
           <button class="file-button" id="openMaskEditorButton" type="button">圈选主体</button>
           <button class="file-button" id="regionExperiment" type="button" disabled>眼睛蒙版</button>
         </div>
-        <p class="mask-tool-note">主体：圈选后自动贴合并重新生成。眼睛：在完整格图上确定辅助区域，再局部生成。</p>
       </section>
+
+      <section class="section sample-section" id="sampleSection" aria-labelledby="sampleTitle">
+        <h2 class="section-title" id="sampleTitle">试试这些原图</h2>
+        <div class="sample-gallery" id="sampleGallery" role="group" aria-label="示例原图"></div>
+        <p class="sample-gallery-status" id="sampleGalleryStatus" role="status" aria-live="polite">点选一张，直接生成图纸</p>
+        <button class="sample-expand" id="sampleExpand" type="button" aria-expanded="false" aria-controls="sampleGallery">展开全部 20 张</button>
+        <p class="sample-credit" id="sampleCredit">项目原有示例</p>
+        <p class="sample-credit"><a href="./assets/repository-samples/credits.html" target="_blank">图库来源与署名</a></p>
+      </section>
+
       <section class="section mask-gate-panel" id="maskGatePanel" hidden>
         <h2 class="section-title">Mask Gate</h2>
         <p class="mask-gate-sample" id="maskGateSample">等待 sidecar</p>
@@ -773,9 +103,8 @@
       </section>
 
       <section class="section">
-        <h2 class="section-title">画布</h2>
         <div class="control-group">
-          <div class="control-label"><span>尺寸</span><span class="control-value" id="sizeValue">自动</span></div>
+          <div class="control-label"><span>网格</span><span class="control-value" id="sizeValue">自动</span></div>
           <div class="segmented" id="sizeControl" aria-label="画布尺寸">
             <button type="button" data-size="auto" aria-pressed="true">自动</button>
             <button type="button" data-size="32" aria-pressed="false">32</button>
@@ -783,95 +112,111 @@
             <button type="button" data-size="64" aria-pressed="false">64</button>
           </div>
         </div>
+
         <div class="control-group">
-          <label class="control-label" for="paletteSelect"><span>材料色卡</span><span class="control-value" id="paletteCount">291 色</span></label>
+          <label class="control-label" for="paletteSelect"><span>色卡</span><span class="control-value" id="paletteCount">291 色</span></label>
           <select id="paletteSelect" aria-label="材料色卡"></select>
-          <div id="paletteNote" class="control-label" hidden></div>
+          <div id="paletteNote" class="palette-note" hidden></div>
         </div>
+
         <div class="control-group">
-          <label class="control-label" for="maxColors"><span>本张最多用色</span><span class="control-value" id="colorValue">20 色</span></label>
+          <label class="control-label" for="maxColors"><span>最多用色</span><span class="control-value" id="colorValue">20 色</span></label>
           <input id="maxColors" type="range" min="1" max="48" step="1" value="20">
         </div>
-        <div class="control-group">
-          <div class="control-label"><span>算法</span><span class="control-value" id="baselineValue">结构版</span></div>
-          <div class="segmented three" id="baselineControl" aria-label="算法模式">
-            <button type="button" data-baseline="mvp" aria-pressed="true">结构</button>
-            <button type="button" data-baseline="a1" aria-pressed="false">面积</button>
-            <button type="button" data-baseline="a0" aria-pressed="false">最近邻</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <div class="control-label"><span>主体范围</span><span class="control-value" id="occupancyValue">自动</span></div>
-          <div class="segmented three" id="occupancyControl" aria-label="主体范围">
-            <button type="button" data-occupancy="auto" aria-pressed="true">自动</button>
-            <button type="button" data-occupancy="subject-shape" aria-pressed="false">主体</button>
-            <button type="button" data-occupancy="full-frame" aria-pressed="false">全图</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <div class="control-label"><label for="valueModeControl">颜色策略</label></div>
-          <select id="valueModeControl" aria-label="颜色策略">
-            <option value="auto">随风格（还原默认保色）</option>
-            <option value="preserve">保色</option>
-            <option value="adaptive">适度增强</option>
-            <option value="stylized">风格化</option>
-          </select>
-          <div class="control-label"><label for="valueStrengthControl">明暗强度</label><span class="control-value" id="valueStrengthValue">100%</span></div>
-          <input id="valueStrengthControl" type="range" min="0" max="100" value="100" aria-label="明暗强度">
-          <p class="hint">保色或强度 0 保留原始明暗；描边独立控制，实物色卡仍会带来量化色差。</p>
-          <div class="control-label"><span>明暗层级</span><span class="control-value" id="valueLevelsValue">3 档</span></div>
-          <div class="segmented three" id="valueLevelsControl" aria-label="明暗层级">
-            <button type="button" data-levels="2" aria-pressed="false">2</button>
-            <button type="button" data-levels="3" aria-pressed="true">3</button>
-            <button type="button" data-levels="4" aria-pressed="false">4</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <div class="control-label"><span>描边</span><span class="control-value" id="outlineModeValue">完整</span></div>
-          <div class="segmented three" id="outlineModeControl" aria-label="图纸描边模式">
-            <button type="button" data-outline-mode="off" aria-pressed="false">关闭</button>
-            <button type="button" data-outline-mode="selective" aria-pressed="false">选择性</button>
-            <button type="button" data-outline-mode="full" aria-pressed="true">完整</button>
-          </div>
-        </div>
-        <div class="check-list">
-          <label class="check-item">外轮廓（1 格）<input id="externalContour" type="checkbox" checked></label>
-          <label class="check-item">内轮廓（1 格）<input id="internalContour" type="checkbox" checked></label>
-        </div>
-        <p id="contourStatus" class="analysis-source" aria-live="polite"></p>
-      </section>
 
-      <section class="section">
-        <h2 class="section-title">候选风格</h2>
-        <div class="check-list" id="styleControl">
-          <label class="check-item"><span>还原</span><input type="checkbox" value="faithful" checked></label>
-          <label class="check-item"><span>简洁</span><input type="checkbox" value="simple" checked></label>
-          <label class="check-item"><span>高对比</span><input type="checkbox" value="high-contrast" checked></label>
-          <label class="check-item"><span>柔和</span><input type="checkbox" value="soft"></label>
-          <label class="check-item"><span>可爱</span><input type="checkbox" value="cute"></label>
+        <div class="control-group">
+          <div class="control-label"><span>风格</span></div>
+          <div class="style-chips" id="styleControl">
+            <label class="style-chip"><input type="checkbox" value="faithful" checked><span>还原</span></label>
+            <label class="style-chip"><input type="checkbox" value="simple" checked><span>简洁</span></label>
+            <label class="style-chip"><input type="checkbox" value="high-contrast" checked><span>高对比</span></label>
+            <label class="style-chip"><input type="checkbox" value="soft"><span>柔和</span></label>
+            <label class="style-chip"><input type="checkbox" value="cute"><span>可爱</span></label>
+          </div>
+        </div>
+
+        <div class="generate-bar">
+          <button class="generate-button" id="generateButton" type="button" disabled>生成图纸</button>
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">整理</h2>
-        <div class="check-list">
-          <label class="check-item">
-            <span>基础去噪</span>
-            <span class="switch"><input id="cleanGrid" type="checkbox" checked><span class="switch-track"></span></span>
-          </label>
-        </div>
-        <div class="control-group">
-          <div class="control-label"><span>聚类精修</span><span class="control-value" id="refinementModeValue">Quality</span></div>
-          <div class="segmented two" id="refinementModeControl" aria-label="聚类精修模式">
-            <button type="button" data-refinement="fast" aria-pressed="false">Fast</button>
-            <button type="button" data-refinement="quality" aria-pressed="true">Quality</button>
+      <details class="studio-accordion" id="advancedParamsAccordion" open>
+        <summary>更多参数</summary>
+        <div class="studio-accordion-body">
+          <div class="model-route-control">
+            <label for="modelRouteSelect">模型路线</label>
+            <p class="model-route-status" id="modelRouteStatus" aria-live="polite">检查中</p>
+            <select id="modelRouteSelect" aria-describedby="modelRouteStatus">
+              <option value="deterministic">确定性基线</option>
+              <option value="neural-analysis" disabled>BiRefNet 神经分析</option>
+              <option value="learned-pixelization" disabled>学习像素化</option>
+              <option value="generative-proposal" disabled>生成式提案</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>算法</span><span class="control-value" id="baselineValue">结构版</span></div>
+            <div class="segmented three" id="baselineControl" aria-label="算法模式">
+              <button type="button" data-baseline="mvp" aria-pressed="true">结构</button>
+              <button type="button" data-baseline="a1" aria-pressed="false">面积</button>
+              <button type="button" data-baseline="a0" aria-pressed="false">最近邻</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>范围</span><span class="control-value" id="occupancyValue">自动</span></div>
+            <div class="segmented three" id="occupancyControl" aria-label="主体范围">
+              <button type="button" data-occupancy="auto" aria-pressed="true">自动</button>
+              <button type="button" data-occupancy="subject-shape" aria-pressed="false">主体</button>
+              <button type="button" data-occupancy="full-frame" aria-pressed="false">全图</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><label for="valueModeControl">颜色策略</label></div>
+            <select id="valueModeControl" aria-label="颜色策略">
+              <option value="auto">随风格（还原默认保色）</option>
+              <option value="preserve">保色</option>
+              <option value="adaptive">适度增强</option>
+              <option value="stylized">风格化</option>
+            </select>
+            <div class="control-label"><label for="valueStrengthControl">明暗强度</label><span class="control-value" id="valueStrengthValue">100%</span></div>
+            <input id="valueStrengthControl" type="range" min="0" max="100" value="100" aria-label="明暗强度">
+            <div class="control-label"><span>明暗层级</span><span class="control-value" id="valueLevelsValue">3 档</span></div>
+            <div class="segmented three" id="valueLevelsControl" aria-label="明暗层级">
+              <button type="button" data-levels="2" aria-pressed="false">2</button>
+              <button type="button" data-levels="3" aria-pressed="true">3</button>
+              <button type="button" data-levels="4" aria-pressed="false">4</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>描边</span><span class="control-value" id="outlineModeValue">完整</span></div>
+            <div class="segmented three" id="outlineModeControl" aria-label="图纸描边模式">
+              <button type="button" data-outline-mode="off" aria-pressed="false">关闭</button>
+              <button type="button" data-outline-mode="selective" aria-pressed="false">选择性</button>
+              <button type="button" data-outline-mode="full" aria-pressed="true">完整</button>
+            </div>
+            <div class="check-list compact-two">
+              <label class="check-item"><span>外轮廓</span><input id="externalContour" type="checkbox" checked></label>
+              <label class="check-item"><span>内轮廓</span><input id="internalContour" type="checkbox" checked></label>
+            </div>
+            <p id="contourStatus" class="analysis-source" aria-live="polite"></p>
+          </div>
+
+          <div class="control-group">
+            <label class="check-item">
+              <span>基础去噪</span>
+              <span class="switch"><input id="cleanGrid" type="checkbox" checked><span class="switch-track"></span></span>
+            </label>
+            <div class="control-label"><span>聚类精修</span><span class="control-value" id="refinementModeValue">Quality</span></div>
+            <div class="segmented two" id="refinementModeControl" aria-label="聚类精修模式">
+              <button type="button" data-refinement="fast" aria-pressed="false">Fast</button>
+              <button type="button" data-refinement="quality" aria-pressed="true">Quality</button>
+            </div>
           </div>
         </div>
-      </section>
-
-      <section class="section">
-        <button class="generate-button" id="generateButton" type="button" disabled>生成图纸</button>
-      </section>
+      </details>
     </aside>
 
     <section class="stage" id="stage" data-busy="true" aria-label="拼豆图纸预览">
@@ -881,23 +226,69 @@
           <span class="stage-detail" id="patternDetail">32 × 32 · 0 色</span>
         </div>
         <div class="toolbar-actions">
-          <button class="text-button" id="openAnalysisDebugButton" type="button">分析图层</button>
+          <button class="text-button" id="compareOriginalButton" type="button" aria-pressed="false">对比</button>
+          <button class="text-button" id="toggleBeadsButton" type="button" aria-pressed="false">圆珠</button>
+          <button class="text-button" id="openAnalysisDebugButton" type="button">图层</button>
           <button class="icon-button" id="toggleGridButton" type="button" title="切换网格" aria-label="切换网格" aria-pressed="true">#</button>
-          <select id="exportFormat" aria-label="导出格式"><option value="png">PNG 图纸</option><option value="csv">材料 CSV</option><option value="json">图纸 JSON</option></select>
-          <button class="icon-button" id="downloadButton" type="button" title="下载 PNG" aria-label="下载 PNG" disabled>↓</button>
+          <div class="export-group">
+            <select id="exportFormat" aria-label="导出格式">
+              <option value="png">PNG</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+            </select>
+            <button class="icon-button export-cta" id="downloadButton" type="button" title="导出当前图纸" aria-label="下载 PNG" disabled>导出</button>
+          </div>
         </div>
       </div>
+
+      <div class="inventory-banner" id="inventoryAlertBanner" hidden role="alert">
+        <span class="inventory-banner-copy" id="inventoryAlertText">存在库存短缺</span>
+        <label class="inventory-confirm-label">
+          <input id="acceptBestEffortExport" type="checkbox">
+          确认按缺料状态导出（Best-Effort）
+        </label>
+      </div>
+
       <div class="canvas-shell">
+        <div class="compare-original-card" id="compareOriginalWrap" hidden>
+          <div class="compare-original-label"><span>原图</span><span id="compareOriginalSize">--</span></div>
+          <canvas id="compareOriginalCanvas" width="320" height="320" aria-label="原图对照预览"></canvas>
+        </div>
         <div class="pattern-frame">
           <canvas id="patternCanvas" width="768" height="768" aria-label="拼豆网格图"></canvas>
         </div>
       </div>
+
+      <div class="candidate-dock" aria-label="候选方案对比">
+        <div class="candidate-list" id="candidateList">
+          <div class="empty">正在生成…</div>
+        </div>
+      </div>
     </section>
 
-    <aside class="inspector" aria-label="生成结果">
+    <aside class="inspector" data-inventory-mode="false" aria-label="生成结果与材料清单">
+      <div class="stat-strip">
+        <div class="stat-cell"><span class="stat-value" id="beadCount">0</span><span class="stat-label">总豆数</span></div>
+        <div class="stat-cell"><span class="stat-value" id="uniqueColors">0</span><span class="stat-label">色号</span></div>
+        <div class="stat-cell"><span class="stat-value" id="qualityScore">0</span><span class="stat-label">评分</span></div>
+      </div>
+
       <section class="section">
-        <h2 class="section-title">候选</h2>
-        <div class="candidate-list" id="candidateList">
+        <div class="section-header">
+          <h2 class="section-title">色号清单</h2>
+          <div class="material-header-tools">
+            <select id="materialSort" aria-label="材料排序">
+              <option value="count">按用量</option>
+              <option value="code">按色号</option>
+            </select>
+            <button class="mini-toggle-btn" id="toggleInventoryModeButton" type="button" aria-pressed="false">核对库存</button>
+          </div>
+        </div>
+        <div class="inventory-summary-bar" id="inventorySummaryBar" data-state="idle" hidden>
+          <span id="inventorySummaryText">填入现有库存实时检查缺料</span>
+          <button class="mini-link-btn" id="clearInventoryButton" type="button" hidden>清空</button>
+        </div>
+        <div class="material-list" id="materialList">
           <div class="empty">等待生成</div>
         </div>
       </section>
@@ -919,45 +310,31 @@
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">概览</h2>
-        <div class="summary-grid">
-          <div class="summary-item"><span class="summary-value" id="beadCount">0</span><span class="summary-label">豆数</span></div>
-          <div class="summary-item"><span class="summary-value" id="uniqueColors">0</span><span class="summary-label">颜色</span></div>
-          <div class="summary-item"><span class="summary-value" id="qualityScore">0</span><span class="summary-label">评分</span></div>
-          <div class="summary-item"><span class="summary-value" id="paletteChanges">0</span><span class="summary-label">配色调整</span></div>
-          <div class="summary-item"><span class="summary-value" id="gridEdits">0</span><span class="summary-label">网格整理</span></div>
-          <div class="summary-item"><span class="summary-value" id="gridRefinementChanges">--</span><span class="summary-label">精修改动</span></div>
-          <div class="summary-item"><span class="summary-value" id="symmetryQuality">--</span><span class="summary-label">姿态保持</span></div>
-          <div class="summary-item"><span class="summary-value" id="valueOrderAccuracy">--</span><span class="summary-label">明暗顺序</span></div>
-          <div class="summary-item"><span class="summary-value" id="shapeScore">--</span><span class="summary-label">轮廓吻合</span></div>
-          <div class="summary-item"><span class="summary-value" id="shapeCoverage">--</span><span class="summary-label">覆盖吻合</span></div>
-          <div class="summary-item"><span class="summary-value" id="shapeComponents">--</span><span class="summary-label">连通块</span></div>
-          <div class="summary-item"><span class="summary-value" id="shapeHoles">--</span><span class="summary-label">孔洞</span></div>
+      <details class="studio-accordion" id="diagnosticsAccordion" open>
+        <summary>算法诊断</summary>
+        <div class="studio-accordion-body">
+          <div class="summary-grid">
+            <div class="summary-item"><span class="summary-value" id="paletteChanges">0</span><span class="summary-label">配色调整</span></div>
+            <div class="summary-item"><span class="summary-value" id="gridEdits">0</span><span class="summary-label">网格整理</span></div>
+            <div class="summary-item"><span class="summary-value" id="gridRefinementChanges">--</span><span class="summary-label">精修改动</span></div>
+            <div class="summary-item"><span class="summary-value" id="symmetryQuality">--</span><span class="summary-label">姿态保持</span></div>
+            <div class="summary-item"><span class="summary-value" id="valueOrderAccuracy">--</span><span class="summary-label">明暗顺序</span></div>
+            <div class="summary-item"><span class="summary-value" id="shapeScore">--</span><span class="summary-label">轮廓吻合</span></div>
+            <div class="summary-item"><span class="summary-value" id="shapeCoverage">--</span><span class="summary-label">覆盖吻合</span></div>
+            <div class="summary-item"><span class="summary-value" id="shapeComponents">--</span><span class="summary-label">连通块</span></div>
+            <div class="summary-item"><span class="summary-value" id="shapeHoles">--</span><span class="summary-label">孔洞</span></div>
+          </div>
+          <dl class="diagnostic-list">
+            <div><dt>精修能量</dt><dd id="gridRefinementEnergy">--</dd></div>
+            <div><dt>结构重绘区域</dt><dd id="structureRegionCount">--</dd></div>
+            <div><dt>明暗角色</dt><dd id="valueRoleCount">--</dd></div>
+            <div><dt>色板角色</dt><dd id="paletteRoleCount">--</dd></div>
+            <div><dt>碎裂环段</dt><dd id="clusterFragmentChange">--</dd></div>
+            <div><dt>小连通域</dt><dd id="smallComponentChange">--</dd></div>
+            <div><dt>单格色带</dt><dd id="singleCellBandChange">--</dd></div>
+          </dl>
         </div>
-      </section>
-
-      <section class="section">
-        <h2 class="section-title">算法诊断</h2>
-        <dl class="diagnostic-list">
-          <div><dt>精修能量</dt><dd id="gridRefinementEnergy">--</dd></div>
-          <div><dt>结构重绘区域</dt><dd id="structureRegionCount">--</dd></div>
-          <div><dt>明暗角色</dt><dd id="valueRoleCount">--</dd></div>
-          <div><dt>色板角色</dt><dd id="paletteRoleCount">--</dd></div>
-          <div><dt>碎裂环段</dt><dd id="clusterFragmentChange">--</dd></div>
-          <div><dt>小连通域</dt><dd id="smallComponentChange">--</dd></div>
-          <div><dt>单格色带</dt><dd id="singleCellBandChange">--</dd></div>
-        </dl>
-      </section>
-
-      <section class="section">
-        <h2 class="section-title">材料</h2>
-        <label for="materialSort">排序</label>
-        <select id="materialSort"><option value="count">按用量</option><option value="code">按色号</option></select>
-        <div class="material-list" id="materialList">
-          <div class="empty">等待生成</div>
-        </div>
-      </section>
+      </details>
     </aside>
   </main>
 
@@ -1151,6 +528,7 @@
   </dialog>
 
   <script type="module">
+    import { createSampleGallery } from "./src/sample-gallery.mjs"
     import {
       appendMaskEditStroke,
       confirmMaskEditSession,
@@ -1208,7 +586,6 @@
     import { downloadPatternFile } from './src/pattern-download.mjs'
     let palette = await getPalette('mard-291')
     document.querySelector('#paletteSelect').replaceChildren(...(await listPalettes()).map(entry => new Option(entry.name, entry.id)))
-    const algorithm = createPatternAlgorithm({ yieldControl: () => new Promise(resolve => setTimeout(resolve, 0)) })
     const preferenceRuntime = createPreferenceRuntime({
       core: {
         comparePreferenceModels,
@@ -1391,10 +768,17 @@
     let selectedOutlineMode = 'full'
     let selectedRefinementMode = 'quality'
     let showGrid = true
+    let showBeads = false
+    let showCompareOriginal = false
+    const inventoryStock = new Map()
     let currentGenerationId
     let activePreferencePair
     let preferenceRecords = loadPreferenceRecords()
     let preferenceRanking
+    let sampleGallery
+    let sourceLoading = true
+    let generating = false
+    let generationController
     let maskGateContext
     let maskGateRun
     let maskGateInitialRating
@@ -1562,6 +946,10 @@
     }
 
     function setBusy(busy) {
+      const sourceLocked = sourceLoading || maskGateContext !== undefined || (busy && !generating)
+      elements.fileInput.disabled = sourceLocked
+      sampleGallery?.setBusy(sourceLocked)
+      busy = busy || sourceLoading
       document.querySelector('#paletteSelect').disabled = busy
       if (busy) elements.downloadButton.disabled = true
       elements.generateButton.disabled = busy
@@ -1670,7 +1058,7 @@
       renderModelRouteStatus()
     }
 
-    async function prepareSelectedAnalysis() {
+    async function prepareSelectedAnalysis(signal) {
       const cached = analysisByRoute.get(selectedModelRoute)
       if (cached !== undefined) {
         sourceAnalysis = cached
@@ -1685,6 +1073,7 @@
       elements.modelRouteStatus.textContent = '分析中'
       const proposalSize = selectedSize === 'auto' ? 48 : Number(selectedSize)
       const result = await runAiRoute(sourceImage, selectedModelRoute, {
+        signal,
         request: {
           imageTypeHint: sourceAnalysis.imageType,
           ...(selectedModelRoute === 'learned-pixelization'
@@ -1699,6 +1088,7 @@
             : {}),
         },
       })
+      signal?.throwIfAborted()
       if (result.status === 'unavailable') throw new Error('模型服务当前未提供分析结果')
       const proposalRoute = selectedModelRoute === 'learned-pixelization'
         || selectedModelRoute === 'generative-proposal'
@@ -2111,7 +1501,7 @@
       return canvasToPixelImage(canvas)
     }
 
-    async function evaluateGeneratedCandidates(generatedCandidates, generationId) {
+    async function evaluateGeneratedCandidates(generatedCandidates, generationId, signal) {
       const neuralPreferenceFeatures = []
       const providerContributions = []
       if (routeAvailability(aiHealth, 'preference-scoring').available) {
@@ -2120,6 +1510,7 @@
           'openclip-vit-b32-pair-local',
         ]
         for (let index = 0; index < generatedCandidates.length; index += 1) {
+          signal?.throwIfAborted()
           const candidate = generatedCandidates[index]
           setStatus(`视觉模型评估 ${index + 1}/${generatedCandidates.length}`, 'busy')
           try {
@@ -2127,6 +1518,7 @@
               candidateVisionImage(candidate),
               'preference-scoring',
               {
+                signal,
                 request: {
                   referenceImage: sourceImage,
                   sourceId: generationId,
@@ -2135,6 +1527,7 @@
                 },
               },
             )
+            signal?.throwIfAborted()
             const providerByModel = new Map(result.contributions.map((entry) => [
               entry.modelId,
               entry.providerId,
@@ -2151,6 +1544,7 @@
             }
             providerContributions.push(...result.contributions)
           } catch (error) {
+            signal?.throwIfAborted()
             console.warn(`Candidate vision scoring failed for ${candidate.id}`, error)
           }
         }
@@ -2168,10 +1562,21 @@
     }
 
     async function generate() {
+      generationController?.abort()
+      const controller = new AbortController()
+      generationController = controller
+      const { signal } = controller
+      generating = true
       setBusy(true)
-      await new Promise((resolve) => requestAnimationFrame(resolve))
       try {
-        await prepareSelectedAnalysis()
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        signal.throwIfAborted()
+        await prepareSelectedAnalysis(signal)
+        signal.throwIfAborted()
+        const algorithm = createPatternAlgorithm({ yieldControl: async () => {
+          await new Promise(resolve => setTimeout(resolve, 0))
+          signal.throwIfAborted()
+        } })
         const aiResult = aiResultByRoute.get(selectedModelRoute)
         const learnedProposal = selectLearnedProposal(
           aiResult?.learnedProposals,
@@ -2218,10 +1623,13 @@
               resizeMethod: 'cell-aware',
             },
         })
+        signal.throwIfAborted()
         const rulePrimary = result.recommended ?? result.bestEffort
         if (rulePrimary === undefined) throw new Error('当前参数没有生成候选方案')
         const generatedCandidates = [rulePrimary, ...result.alternatives]
-        candidateEvaluation = await evaluateGeneratedCandidates(generatedCandidates, result.generationId)
+        const evaluation = await evaluateGeneratedCandidates(generatedCandidates, result.generationId, signal)
+        signal.throwIfAborted()
+        candidateEvaluation = evaluation
         const candidatesById = new Map(generatedCandidates.map((candidate) => [candidate.id, candidate]))
         candidates = candidateEvaluation.finalRankedCandidateIds
           .map((candidateId) => candidatesById.get(candidateId))
@@ -2260,10 +1668,15 @@
           evaluation: candidateEvaluation,
         }
       } catch (error) {
-        console.error(error)
-        setStatus(error instanceof Error ? error.message : '生成失败', 'error')
+        if (!signal.aborted) {
+          console.error(error)
+          setStatus(error instanceof Error ? error.message : '生成失败', 'error')
+        }
       } finally {
-        setBusy(false)
+        if (generationController === controller) {
+          generating = false
+          setBusy(false)
+        }
       }
     }
 
@@ -2295,7 +1708,8 @@
     function renderPattern(candidate) {
       const contour = candidate.contourPlan
       elements.contourStatus.textContent = contour ? `轮廓 ${contour.diagnostics.retainedCells}/${contour.diagnostics.selectedCells} 格${contour.colorPolicy === 'single-deep-saturated' ? `；单色深描边 ${contour.options.colorId}` : ''}；对比不足 ${contour.diagnostics.unresolvedContrastCells} 格${contour.diagnostics.externalSource === 'unavailable' && contour.options.external ? '；缺少主体蒙版，外轮廓未生成' : ''}${contour.diagnostics.internalSource === 'unavailable' && contour.options.internal ? '；缺少区域证据，内轮廓未生成' : ''}` : ''
-      drawPattern(elements.patternCanvas, candidate.pattern, { grid: showGrid, beads: true })
+      drawPattern(elements.patternCanvas, candidate.pattern, { grid: showGrid,
+        beads: showBeads, beads: true })
       const outlineName = { off: '无描边', selective: '选择性描边', full: '完整描边' }[
         candidate.pattern.metadata.outlineMode ?? 'off'
       ]
@@ -2506,9 +1920,50 @@
         label.className = 'candidate-name'
         const preferenceRank = preferenceRanking?.rankedCandidateIds.indexOf(candidate.id) ?? -1
         label.textContent = `${candidateDisplayName(candidate)}${preferenceRank < 0 ? '' : ` · 偏好${preferenceRank + 1}`}${candidate.valid ? '' : ' · 需调整'}`
-        button.append(canvas, label)
+        const submeta = document.createElement('span')
+        submeta.className = 'candidate-submeta'
+        submeta.textContent = `${candidate.pattern.metadata.totalBeads} 颗 · ${candidate.materialCounts.length} 色`
+        button.append(canvas, label, submeta)
         button.addEventListener('click', () => selectCandidate(candidate.id))
         elements.candidateList.append(button)
+      }
+    }
+
+    function computeCurrentShortfalls(candidate) {
+      if (!candidate) return []
+      return candidate.materialCounts.flatMap((entry) => {
+        const available = inventoryStock.get(entry.colorId)
+        return available !== undefined && entry.count > available
+          ? [{ colorId: entry.colorId, required: entry.count, available, missing: entry.count - available }]
+          : []
+      }).sort((a, b) => a.colorId.localeCompare(b.colorId))
+    }
+
+    function updateInventoryBanner(candidate) {
+      const shortfalls = computeCurrentShortfalls(candidate)
+      const banner = document.querySelector('#inventoryAlertBanner')
+      const alertText = document.querySelector('#inventoryAlertText')
+      const acceptBox = document.querySelector('#acceptBestEffortExport')
+      const summaryBar = document.querySelector('#inventorySummaryBar')
+      const summaryText = document.querySelector('#inventorySummaryText')
+      const clearBtn = document.querySelector('#clearInventoryButton')
+      clearBtn.hidden = inventoryStock.size === 0
+      if (shortfalls.length > 0) {
+        const totalMissing = shortfalls.reduce((sum, item) => sum + item.missing, 0)
+        banner.hidden = false
+        alertText.textContent = `库存短缺：${shortfalls.length} 个色号共缺 ${totalMissing.toLocaleString('zh-CN')} 颗珠子`
+        summaryBar.dataset.state = 'shortfall'
+        summaryText.textContent = `缺 ${shortfalls.length} 色 · 共缺 ${totalMissing.toLocaleString('zh-CN')} 颗`
+      } else {
+        banner.hidden = true
+        acceptBox.checked = false
+        if (inventoryStock.size > 0) {
+          summaryBar.dataset.state = 'ok'
+          summaryText.textContent = `已核对 ${inventoryStock.size} 个色号，当前库存充足`
+        } else {
+          summaryBar.dataset.state = 'idle'
+          summaryText.textContent = '可直接在右侧填入现有库存，实时检查缺料'
+        }
       }
     }
 
@@ -2518,22 +1973,71 @@
       const rows = [...candidate.materialCounts].sort((first, second) => document.querySelector('#materialSort').value === 'code'
         ? first.colorId.localeCompare(second.colorId, 'en', { numeric: true })
         : second.count - first.count)
+      const maxCount = Math.max(1, ...rows.map(r => r.count))
       for (const entry of rows) {
         const color = colorsById.get(entry.colorId)
+        const available = inventoryStock.get(entry.colorId)
+        const missing = available !== undefined && entry.count > available ? entry.count - available : 0
         const row = document.createElement('div')
         row.className = 'material-row'
+        row.dataset.shortfall = String(missing > 0)
         const swatch = document.createElement('span')
         swatch.className = 'swatch'
         swatch.style.backgroundColor = color?.hex ?? '#fff'
+        const info = document.createElement('div')
+        info.className = 'material-info'
+        const head = document.createElement('div')
+        head.className = 'material-head'
         const name = document.createElement('span')
         name.className = 'material-name'
         name.textContent = color?.code ?? color?.name ?? entry.colorId
+        head.append(name)
+        if (missing > 0) {
+          const badge = document.createElement('span')
+          badge.className = 'shortfall-badge'
+          badge.textContent = `缺 ${missing}`
+          head.append(badge)
+        }
+        const barTrack = document.createElement('div')
+        barTrack.className = 'material-bar-track'
+        const barFill = document.createElement('div')
+        barFill.className = 'material-bar-fill'
+        barFill.style.width = `${Math.max(4, Math.round((entry.count / maxCount) * 100))}%`
+        barTrack.append(barFill)
+        info.append(head, barTrack)
+
+        const right = document.createElement('div')
+        right.className = 'material-right'
         const count = document.createElement('span')
         count.className = 'material-count'
-        count.textContent = entry.count.toLocaleString('zh-CN')
-        row.append(swatch, name, count)
+        count.textContent = `${entry.count.toLocaleString('zh-CN')} 颗`
+        const stockWrap = document.createElement('label')
+        stockWrap.className = 'material-stock-wrap'
+        stockWrap.append('库存')
+        const stockInput = document.createElement('input')
+        stockInput.type = 'number'
+        stockInput.min = '0'
+        stockInput.step = '1'
+        stockInput.placeholder = '不限'
+        stockInput.className = 'material-stock-input'
+        stockInput.setAttribute('aria-label', `${name.textContent} 现有库存`)
+        if (available !== undefined) stockInput.value = String(available)
+        stockInput.addEventListener('change', () => {
+          const raw = stockInput.value.trim()
+          if (raw === '') {
+            inventoryStock.delete(entry.colorId)
+          } else {
+            const parsed = Math.max(0, Math.floor(Number(raw)))
+            if (Number.isFinite(parsed)) inventoryStock.set(entry.colorId, parsed)
+          }
+          renderMaterials(candidate)
+        })
+        stockWrap.append(stockInput)
+        right.append(count, stockWrap)
+        row.append(swatch, info, right)
         elements.materialList.append(row)
       }
+      updateInventoryBanner(candidate)
     }
 
     async function loadFile(file) {
@@ -2548,8 +2052,14 @@
       context.imageSmoothingQuality = 'high'
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
       bitmap.close()
-      sourceImage = canvasToPixelImage(canvas)
-      sourceAnalysis = inferSubjectAnalysis(sourceImage)
+      const image = canvasToPixelImage(canvas)
+      await applySource(image, inferSubjectAnalysis(image), file.name)
+    }
+
+    async function applySource(image, analysis, filename) {
+      sourceImage = image
+      sourceAnalysis = analysis
+      sampleGallery?.select(null)
       originalSubjectEvidence = sourceAnalysis.subjectMaskEvidence
       analysisByRoute = new Map([['deterministic', sourceAnalysis]])
       originalEvidenceByRoute = new Map([['deterministic', originalSubjectEvidence]])
@@ -2563,14 +2073,35 @@
       preferenceRanking = undefined
       maskEditor.close()
       refreshAnalysisDebugViewer()
-      elements.fileName.textContent = file.name
+      elements.fileName.textContent = filename
       renderAnalysisSource()
       renderSourcePreview()
-      await generate()
+      if (showCompareOriginal) renderCompareOriginalCanvas()
+      currentGenerationId = undefined
+      elements.candidateList.replaceChildren()
+      elements.materialList.replaceChildren()
+      elements.patternCanvas.getContext('2d').clearRect(0, 0, elements.patternCanvas.width, elements.patternCanvas.height)
+      elements.patternTitle.textContent = '正在生成新图纸'
+      elements.patternDetail.textContent = filename
+      elements.contourStatus.textContent = ''
+      for (const key of ['beadCount', 'uniqueColors', 'qualityScore', 'paletteChanges', 'gridEdits', 'gridRefinementChanges', 'symmetryQuality', 'valueOrderAccuracy', 'shapeScore', 'shapeCoverage', 'shapeComponents', 'shapeHoles', 'gridRefinementEnergy', 'structureRegionCount', 'valueRoleCount', 'paletteRoleCount']) {
+        if (elements[key]) elements[key].textContent = '—'
+      }
+      document.querySelector('#acceptBestEffortExport').checked = false
+      document.querySelector('#inventoryAlertBanner').hidden = true
+      renderPreferencePanel()
+      void generate()
     }
 
     async function downloadPattern() {
       if (selectedCandidate?.valid !== true || elements.downloadButton.disabled) return
+      const shortfalls = computeCurrentShortfalls(selectedCandidate)
+      const acceptBox = document.querySelector('#acceptBestEffortExport')
+      if (shortfalls.length > 0 && !acceptBox.checked) {
+        setStatus('请先勾选缺料导出确认（Best-Effort）', 'warning')
+        acceptBox.focus()
+        return
+      }
       try { await downloadPatternFile(selectedCandidate.pattern, document.querySelector('#exportFormat').value) }
       catch (error) { setStatus(error.message, 'error') }
     }
@@ -2685,18 +2216,25 @@
         item.setAttribute('aria-pressed', String(item === button))
       }
     })
-    elements.fileInput.addEventListener('change', async () => {
-      const file = elements.fileInput.files?.[0]
-      if (file === undefined) return
+    async function uploadImage(file) {
+      if (!file || elements.fileInput.disabled) return
+      const previousDownloadDisabled = elements.downloadButton.disabled
+      sourceLoading = true
+      setBusy(true)
+      setStatus('读取图片', 'busy')
       try {
-        elements.fileName.textContent = file.name
-        setStatus('读取图片', 'busy')
         await loadFile(file)
       } catch (error) {
         console.error(error)
+        elements.downloadButton.disabled = previousDownloadDisabled
         setStatus('图片读取失败', 'error')
+      } finally {
+        sourceLoading = false
+        setBusy(generating)
+        elements.fileInput.value = ''
       }
-    })
+    }
+    elements.fileInput.addEventListener('change', () => uploadImage(elements.fileInput.files?.[0]))
     elements.modelRouteSelect.addEventListener('change', async () => {
       selectedModelRoute = elements.modelRouteSelect.value
       const cached = analysisByRoute.get(selectedModelRoute)
@@ -2836,6 +2374,103 @@
       } catch (error) { setStatus(error.message, 'error') }
     })
 
+    function renderCompareOriginalCanvas() {
+      const canvas = document.querySelector('#compareOriginalCanvas')
+      const sizeEl = document.querySelector('#compareOriginalSize')
+      if (!canvas || !sourceImage) return
+      if (sizeEl) sizeEl.textContent = `${sourceImage.width} × ${sourceImage.height}`
+      const buffer = document.createElement('canvas')
+      buffer.width = sourceImage.width
+      buffer.height = sourceImage.height
+      buffer.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(sourceImage.data), sourceImage.width, sourceImage.height), 0, 0)
+      const ctx = canvas.getContext('2d')
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      const scale = Math.min(canvas.width / buffer.width, canvas.height / buffer.height)
+      const w = buffer.width * scale
+      const h = buffer.height * scale
+      ctx.drawImage(buffer, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+    }
+
+    document.querySelector('#compareOriginalButton')?.addEventListener('click', (event) => {
+      showCompareOriginal = !showCompareOriginal
+      event.currentTarget.setAttribute('aria-pressed', String(showCompareOriginal))
+      document.querySelector('#compareOriginalWrap').hidden = !showCompareOriginal
+      if (showCompareOriginal) renderCompareOriginalCanvas()
+    })
+
+    document.querySelector('#toggleBeadsButton')?.addEventListener('click', (event) => {
+      showBeads = !showBeads
+      event.currentTarget.setAttribute('aria-pressed', String(showBeads))
+      if (selectedCandidate !== null) renderPattern(selectedCandidate)
+    })
+
+        const themeToggleButton = document.querySelector('#themeToggleButton')
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme
+      if (themeToggleButton) themeToggleButton.textContent = theme === 'dark' ? '浅色' : '深色'
+      try { localStorage.setItem('pindou-theme', theme) } catch {}
+    }
+    try {
+      const savedTheme = localStorage.getItem('pindou-theme')
+      if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme)
+      else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) applyTheme('dark')
+    } catch {}
+    themeToggleButton?.addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
+    })
+
+    document.querySelector('#toggleInventoryModeButton')?.addEventListener('click', (event) => {
+      const inspector = document.querySelector('.inspector')
+      const next = inspector.dataset.inventoryMode !== 'true'
+      inspector.dataset.inventoryMode = String(next)
+      event.currentTarget.setAttribute('aria-pressed', String(next))
+      document.querySelector('#inventorySummaryBar').hidden = !next && inventoryStock.size === 0
+    })
+
+    document.querySelector('#clearInventoryButton')?.addEventListener('click', () => {
+      inventoryStock.clear()
+      if (selectedCandidate !== null) renderMaterials(selectedCandidate)
+    })
+
+    const dropzone = document.querySelector('#uploadDropzone')
+    dropzone?.addEventListener('dragover', (event) => { event.preventDefault() })
+    dropzone?.addEventListener('drop', async (event) => {
+      event.preventDefault()
+      const file = event.dataTransfer?.files?.[0]
+      if (file?.type.startsWith('image/')) await uploadImage(file)
+    })
+
+    sampleGallery = createSampleGallery({
+      container: document.querySelector('#sampleGallery'),
+      status: document.querySelector('#sampleGalleryStatus'),
+      credit: document.querySelector('#sampleCredit'),
+      expandButton: document.querySelector('#sampleExpand'),
+      async load(sample) {
+        const previousDownloadDisabled = elements.downloadButton.disabled
+        sourceLoading = true
+        setBusy(true)
+        setStatus('读取示例', 'busy')
+        try {
+          if (sample.id === 'photo-cat') {
+            const bundled = await loadBundledSample()
+            await applySource(bundled.image, bundled.analysis, 'sample-cat.png')
+          } else {
+            const response = await fetch(sample.src)
+            if (!response.ok) throw new Error(`Sample HTTP ${response.status}`)
+            await loadFile(new File([await response.blob()], sample.filename, { type: 'image/webp' }))
+          }
+        } catch (error) {
+          elements.downloadButton.disabled = previousDownloadDisabled
+          setStatus('示例加载失败', 'error')
+          throw error
+        } finally {
+          sourceLoading = false
+          setBusy(generating)
+        }
+      },
+    })
+    sampleGallery.setBusy(true)
+
     try {
       const bundledSample = await loadBundledSample()
       sourceImage = bundledSample.image
@@ -2844,13 +2479,16 @@
       analysisByRoute = new Map([['deterministic', sourceAnalysis]])
       originalEvidenceByRoute = new Map([['deterministic', originalSubjectEvidence]])
       elements.fileName.textContent = 'sample-cat.png'
+      sampleGallery.select('photo-cat')
     } catch (error) {
       console.warn(error)
     }
     await Promise.all([initializeMaskGate(), initializeAiRoutes()])
+    document.querySelector("#sampleSection").hidden = maskGateContext !== undefined
     refreshAnalysisDebugViewer()
     renderSourcePreview()
     renderAnalysisSource()
+    sourceLoading = false
     await generate()
   </script>
 </body>

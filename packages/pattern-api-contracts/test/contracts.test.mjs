@@ -32,3 +32,11 @@ test('normalizes product defaults and exposes only bounded generation options', 
     { imageId: 'x', options: { optimization: { localSearchIterations: 999 } } },
   ]) assert.throws(() => parseCreateJob(input), ContractError)
 })
+
+test('validates optional inventory map and rejects negative or non-integer counts', () => {
+  const parsed = parseCreateJob({ imageId: 'img_inv', inventory: { A1: 0, H2: 120 } })
+  assert.deepEqual(parsed.inventory, { A1: 0, H2: 120 })
+  for (const inventory of [{ A1: -1 }, { A1: 1.5 }, { '': 5 }, ['A1']]) {
+    assert.throws(() => parseCreateJob({ imageId: 'img_inv', inventory }), ContractError)
+  }
+})

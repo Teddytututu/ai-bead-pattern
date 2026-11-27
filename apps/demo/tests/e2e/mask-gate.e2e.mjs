@@ -27,6 +27,8 @@ async function openGate(page, rater = 'e2e-rater') {
   // The panel can now paint while the scheduler yields between candidates.
   // Initial acceptance must refer to a completed pattern snapshot.
   await expect(page.locator('#downloadButton')).toBeEnabled({ timeout: 30_000 })
+  await expect(page.locator('#sampleSection')).toBeHidden()
+  await expect(page.locator('#fileInput')).toBeDisabled()
   await expect(page.locator('#maskGateLockInitialButton')).toBeDisabled()
 }
 

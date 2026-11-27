@@ -2483,6 +2483,13 @@
             "type": "object",
             "additionalProperties": true,
             "description": "Cell paths, physical colors, final retention/contrast diagnostics and warnings."
+          },
+          "inventoryShortfalls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryShortfall"
+            },
+            "description": "Present when submitted inventory cannot satisfy final grid bead counts for one or more colors."
           }
         },
         "required": [
@@ -2759,10 +2766,45 @@
             },
             "required": [],
             "additionalProperties": false
+          },
+          "inventory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Optional available bead counts keyed by palette colorId. Omitted colors are treated as unrestricted stock."
           }
         },
         "required": [
           "imageId"
+        ],
+        "additionalProperties": false
+      },
+      "InventoryShortfall": {
+        "type": "object",
+        "properties": {
+          "colorId": {
+            "type": "string"
+          },
+          "required": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "available": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "colorId",
+          "required",
+          "available",
+          "missing"
         ],
         "additionalProperties": false
       }

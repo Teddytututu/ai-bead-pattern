@@ -1,19 +1,77 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图像转拼豆 · 算法演示</title><link rel="icon" href="data:,">
-<style>
-:root{--ink:#2e3434;--muted:#63716c;--paper:#f7f4ed;--line:#d8ddd4;--accent:#346d62}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:32px 24px}a{color:var(--accent)}h1{font-size:32px;line-height:1.2;margin:14px 0}h2{font-size:21px}p{max-width:800px}small,.muted{color:var(--muted)}.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end;padding:20px 0;border-block:1px solid var(--line);margin:24px 0}label{display:grid;gap:4px}select,button{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:white;color:var(--ink)}button{cursor:pointer}button.primary{background:var(--accent);color:white}button:disabled{opacity:.5;cursor:wait}.comparison{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}figure{margin:0}canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border:1px solid var(--line);background:white}figcaption{font-weight:600;margin-top:10px}.metrics{font-size:14px;color:var(--muted);min-height:48px}.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.actions button{font-size:13px}.case{border-top:1px solid var(--line);padding:16px 0}.case h3{margin:0;font-size:17px}#status{min-height:26px}details{margin-top:28px}code{background:#eaece4;padding:2px 4px}@media(max-width:650px){main{padding:24px 16px}h1{font-size:26px}.comparison{grid-template-columns:1fr}.comparison figure{max-width:440px}.controls{gap:12px}select{max-width:100%}}
-</style></head><body><main>
-<a href="./">完整工作台</a>
-<h1>一张图，变成可制作的珠格</h1>
-<p>选择样例，固定网格与色数，同时比较基础采样和完整确定性算法。每个结果都能导出图纸、珠色用量和结构化网格。</p>
-<p class="muted">六张原创合成测试图覆盖轮廓、细肢、背景、细线、近似色和低对比。它们用于观察算法行为，真实美术效果通过作品审核另行评估。</p>
-<div class="controls"><label>示例<select id="fixture"></select></label><label>网格<select id="size"><option>16</option><option selected>24</option><option>32</option></select></label><label>颜色上限<select id="colors"><option>6</option><option>8</option><option selected>12</option><option>16</option></select></label><button class="primary" id="generate">生成对比</button></div>
-<p id="focus"></p><p id="status" role="status" aria-live="polite">正在加载实体色卡</p>
-<div class="comparison"><figure><canvas id="source" aria-label="原始合成测试图"></canvas><figcaption>原图 · 96 × 96</figcaption></figure><figure><canvas id="baseline" aria-label="基础采样结果"></canvas><figcaption>A0 · 最近邻采样与 RGB 最近色</figcaption><div class="metrics" id="baselineMetrics"></div><div class="actions" id="baselineExports"></div></figure><figure><canvas id="full" aria-label="完整算法结果"></canvas><figcaption>MVP · 结构、配色与精修</figcaption><div class="metrics" id="fullMetrics"></div><div class="actions" id="fullExports"></div></figure></div>
-<h2>看三个具体取舍</h2>
-<section class="case"><h3>轮廓和小标记</h3><p>用“<button data-case="face">五官与轮廓</button>”比较眼部标记与轮廓。这里使用统一采样与配色，面部语义模板属于独立于当前生成路线的设计选择。</p></section>
-<section class="case"><h3>小色块与结构保留</h3><p>用“<button data-case="background">复杂背景</button>”观察精修如何改变小色块。小连通块按同色四邻接计算，面积为一到两个珠格；数量与视觉质量分别判断。</p></section>
-<section class="case"><h3>细线与色数的边界</h3><p>用“<button data-case="thin">亚像素细线</button>”比较 16 与 32 格，再用“<button data-case="near-colors">近似色阶</button>”比较 6 色与 12 色。提高分辨率和颜色预算，会增加珠数与备料要求。</p></section>
-<details><summary>算法与教师审核如何衔接</summary><p>当前演示直接运行 TypeScript 确定性主链路。可选主体分析使用独立模型服务；教师数据由候选比较与人工审核产生，供后续训练使用。<a href="https://github.com/Teddytututu/qwen-teacher-review">qwen-teacher-review</a>保存候选版本、人工选择和审核批次。</p><p>色卡采用 MARD 291 的屏幕参考色，自动匹配沿用项目的材料限制。CSV 给出所需珠数；实际库存由制作人员核对。六张测试图由程序原创，按 CC0 1.0 提供。</p></details>
-</main><script type="module" src="./src/portfolio.mjs"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>图像转拼豆 · 算法演示</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/portfolio.css">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="back-link" href="./">← 完整工作台</a>
+    <span class="top-tag">确定性算法对照</span>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>一张图，变成可制作的珠格</h1>
+      <p>选择样例，固定网格与色数，同时比较基础采样和完整确定性算法。每个结果都能导出图纸、珠色用量和结构化网格。</p>
+      <p class="muted">六张原创合成测试图覆盖轮廓、细肢、背景、细线、近似色和低对比。它们用于观察算法行为，真实美术效果通过作品审核另行评估。</p>
+    </section>
+
+    <div class="controls">
+      <label>示例<select id="fixture"></select></label>
+      <label>网格<select id="size"><option>16</option><option selected>24</option><option>32</option></select></label>
+      <label>颜色上限<select id="colors"><option>6</option><option>8</option><option selected>12</option><option>16</option></select></label>
+      <button class="primary" id="generate">生成对比</button>
+    </div>
+
+    <div class="status-strip">
+      <p id="focus"></p>
+      <p id="status" role="status" aria-live="polite">正在加载实体色卡</p>
+    </div>
+
+    <div class="comparison">
+      <figure>
+        <canvas id="source" aria-label="原始合成测试图"></canvas>
+        <figcaption>原图 · 96 × 96</figcaption>
+      </figure>
+      <figure>
+        <canvas id="baseline" aria-label="基础采样结果"></canvas>
+        <figcaption>A0 · 最近邻采样与 RGB 最近色</figcaption>
+        <div class="metrics" id="baselineMetrics"></div>
+        <div class="actions" id="baselineExports"></div>
+      </figure>
+      <figure>
+        <canvas id="full" aria-label="完整算法结果"></canvas>
+        <figcaption>MVP · 结构、配色与精修</figcaption>
+        <div class="metrics" id="fullMetrics"></div>
+        <div class="actions" id="fullExports"></div>
+      </figure>
+    </div>
+
+    <h2>看三个具体取舍</h2>
+    <div class="cases-grid">
+      <section class="case">
+        <h3>轮廓和小标记</h3>
+        <p>用“<button data-case="face">五官与轮廓</button>”比较眼部标记与轮廓。这里使用统一采样与配色，面部语义模板属于独立于当前生成路线的设计选择。</p>
+      </section>
+      <section class="case">
+        <h3>小色块与结构保留</h3>
+        <p>用“<button data-case="background">复杂背景</button>”观察精修如何改变小色块。小连通块按同色四邻接计算，面积为一到两个珠格；数量与视觉质量分别判断。</p>
+      </section>
+      <section class="case">
+        <h3>细线与色数的边界</h3>
+        <p>用“<button data-case="thin">亚像素细线</button>”比较 16 与 32 格，再用“<button data-case="near-colors">近似色阶</button>”比较 6 色与 12 色。提高分辨率和颜色预算，会增加珠数与备料要求。</p>
+      </section>
+    </div>
+
+    <details>
+      <summary>算法与教师审核如何衔接</summary>
+      <p>当前演示直接运行 TypeScript 确定性主链路。可选主体分析使用独立模型服务；教师数据由候选比较与人工审核产生，供后续训练使用。<a href="https://github.com/Teddytututu/qwen-teacher-review">qwen-teacher-review</a>保存候选版本、人工选择和审核批次。</p>
+      <p>色卡采用 MARD 291 的屏幕参考色，自动匹配沿用项目的材料限制。CSV 给出所需珠数；实际库存由制作人员核对。六张测试图由程序原创，按 CC0 1.0 提供。</p>
+    </details>
+  </main>
+  <script type="module" src="./src/portfolio.mjs"></script>
+</body>
+</html>

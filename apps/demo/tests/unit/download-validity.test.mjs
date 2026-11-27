@@ -34,14 +34,15 @@ function sourceFunction(name) {
   assert.ok(start >= 0 && end > start, `Missing actual demo handler ${name}`)
   return html.slice(start, end + '\n    }'.length)
 }
-function ui() {
+function ui({ shortfalls = [], accepted = false } = {}) {
   const exported = []
   const state = createContext({
     candidates: [valid, invalid], selectedCandidate: valid, activePreferencePair: undefined,
     elements: { downloadButton: { disabled: false }, stage: { dataset: { busy: 'false' } },
       candidateList: { querySelectorAll: () => [] } },
     renderPattern() {}, renderMaterials() {}, refreshAnalysisDebugViewer() {}, renderPreferencePanel() {}, setStatus() {},
-    document: { querySelector: () => ({ value: 'json' }) },
+    computeCurrentShortfalls: () => shortfalls,
+    document: { querySelector: () => ({ value: 'json', checked: accepted, focus() {} }) },
     downloadPatternFile: async pattern => { exported.push(pattern) },
   })
   runInContext(`${sourceFunction('selectCandidate')}\nasync ${sourceFunction('downloadPattern')}`, state)
@@ -81,4 +82,14 @@ test('the download handler checks candidate validity independently of button sta
   state.elements.downloadButton.disabled = false
   await state.downloadPattern()
   assert.equal(exported.length, 0)
+})
+
+
+test('stock shortfalls require explicit export acceptance', async () => {
+  const blocked = ui({ shortfalls: [{ id: 'black', missing: 2 }] })
+  await blocked.state.downloadPattern()
+  assert.equal(blocked.exported.length, 0)
+  const accepted = ui({ shortfalls: [{ id: 'black', missing: 2 }], accepted: true })
+  await accepted.state.downloadPattern()
+  assert.deepEqual(accepted.exported, [valid.pattern])
 })
