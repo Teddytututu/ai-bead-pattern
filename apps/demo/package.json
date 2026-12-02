@@ -13,6 +13,6 @@
     "@ai-bead-pattern/pattern-core": "workspace:*"
   },
   "devDependencies": {
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.5"
   }
 }
