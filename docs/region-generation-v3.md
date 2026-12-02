@@ -1,10 +1,10 @@
 # 区域生成 v3
 
-本协议用于完整拼豆格图上的局部 SDXL 修复，定义见 [contracts.py](../services/sdxl-region-sidecar/src/sdxl_region_sidecar/contracts.py)。它不是原图到卡通图协议，也不是第二阶段全图网格预测协议。
+本协议定义完整拼豆格图上的局部 SDXL 修复，具体字段见 [contracts.py](../services/sdxl-region-sidecar/src/sdxl_region_sidecar/contracts.py)。原图到卡通图由教师工具处理；第二阶段全图网格预测尚未实现。
 
 ## 请求与顺序
 
-先 POST /v1/regions/prepare，再携带返回的 contextSha256 调用 /v1/regions/generate。指纹绑定当前规范化请求；图纸、蒙版、参数或颜色改变后必须重新 prepare。指纹不是认证凭证或人工审核标签。
+先 POST /v1/regions/prepare，再携带返回的 contextSha256 调用 /v1/regions/generate。指纹绑定当前规范化请求；图纸、蒙版、参数或颜色改变后必须重新 prepare。指纹只用于匹配请求上下文；它不证明调用者身份或审核结果。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -30,10 +30,10 @@
 
 ## 结果与回放
 
-candidate 返回 grid 和 changedCells；rejected 的 grid 为 null、差异为空，不能被前端接受。无变化、透明残留和明显无结构的 detail-repair 结果会被拒绝。检查不等同于眼睛识别或身份保持评测。
+candidate 返回 grid 和 changedCells；rejected 的 grid 为 null、差异为空，不能被前端接受。所有任务都会拒绝编辑区含透明或未覆盖像素、以及没有格级变化的结果；detail-repair 另外检查单色、低对比和未变化的局部区域。眼睛语义和身份保持需要另行看图评测。
 
 前端独立验证尺寸、色卡版本、指纹、范围、填充、差异和色数。接受前不改当前图，拒绝／失败保持原图；接受后可撤销。导出完成图要求可改区已填满，回放可保存未完成状态。
 
-region-generation-review-v3 记录准备、生成、接受／拒绝、撤销和失败；产品回放标为 region-guidance，不直接具有训练资格。错误为 422 参数或上下文问题、409 忙、503 模型／资源问题。
+region-generation-review-v3 记录准备、生成、接受／拒绝、撤销和失败；产品回放标为 region-guidance，训练使用前需要另行审核。错误为 422 参数或上下文问题、409 忙、503 模型／资源问题。
 
 启动与 adapter 配置见 [SDXL 服务](../services/sdxl-region-sidecar/README.md)，人工目标保存见 [独立标注](region-annotation-guide.md)。

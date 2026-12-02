@@ -1,36 +1,40 @@
 # AI Gateway
 
-Gateway 把不同模型封装为统一 Provider，负责请求校验、能力选择、超时／取消、结果归一、证据融合和贡献记录。模型配置由服务端决定，不能由用户上传任意端点。
+[Simplified Chinese](README.zh-CN.md)
 
-## 当前接入
+AI Gateway presents model services through a common Provider interface. It validates requests, selects capabilities, handles timeouts and cancellation, normalizes results, merges evidence and records each provider's contribution. Endpoints are configured on the server; clients cannot submit arbitrary model URLs.
 
-| 能力 | 实现 |
+## Integrations
+
+| Capability | Implementation |
 | --- | --- |
-| 主体抠图 | rembg／BiRefNet HTTP 适配 |
-| 主体与部件蒙版 | GroundingDINO Tiny + SAM 2.1 Small |
-| 交互分割 | SAM2，接受框、点和粗圈 |
-| 宠物关键点 | 可选 MMPose／RTMPose |
-| 像素化和风格提案 | 可选 Pixel proposal |
-| 相似度和偏好特征 | 可选 OpenCLIP、DINOv2 |
-| 人像证据适配 | 关键点与语义映射代码；默认入口未部署真实 MediaPipe 推理 |
+| Subject cutout | rembg / BiRefNet HTTP adapter |
+| Subject and part masks | GroundingDINO Tiny + SAM 2.1 Small |
+| Interactive segmentation | SAM2 with boxes, points and rough outlines |
+| Pet keypoints | Optional MMPose / RTMPose |
+| Pixelization and style proposals | Optional Pixel proposal |
+| Similarity and preference features | Optional OpenCLIP and DINOv2 |
+| Portrait evidence | Keypoint and semantic adapters; the default entry point has no deployed MediaPipe inference |
 
-模型目录见 [model-catalog.ts](src/model-catalog.ts)，公共入口见 [index.ts](src/index.ts)。目录登记不表示服务已启动，固定 revision 也不表示质量已经验收。
+See [model-catalog.ts](src/model-catalog.ts) for registered models and [index.ts](src/index.ts) for public exports. A catalog entry records a model's identity and capabilities; install and start its service separately.
 
-## 使用边界
+## How it is used
 
-Demo 通过 apps/demo/server/ai-api.mjs 调用 Gateway，产品 API 的 Worker 通过配置启用主体分析。HTTP 模型服务各自持有权重和独立环境。
+The Demo calls the gateway through apps/demo/server/ai-api.mjs. The product API Worker enables subject analysis through its own configuration. Each HTTP model service manages its weights and environment.
 
-分析记录原图尺寸、来源、模型版本、confidence 和 provenance；人工确认增加 trust，不覆盖原始模型置信度。缺少部件时返回缺失证据，不用规则补出五官。
+Analysis records the source dimensions, model version, confidence and provenance. Confirmation through `userConfirmed` raises subject-mask trust and selection priority while preserving the original model confidence. Missing parts remain missing evidence; the gateway does not fill in facial features with rules.
 
-pet-analysis.ts 中的旧几何推断仍供离线评测及公开兼容调用使用，正式 Gateway 不自动将其当作真实模型输出。视觉评分是排序证据，不是人工质量真值。
+The older geometry inference in pet-analysis.ts remains available for offline evaluation and compatibility calls. The production gateway does not treat it as model output. Visual scores provide ranking evidence and need separate quality evaluation.
 
-客户端取消或超时结束本次等待，不保证 sidecar 中已开始的 GPU 运算立即中止。
+Cancellation or timeout ends the client's wait. GPU work already running in a sidecar may continue.
 
-## 验证
+## Checks
+
+Run these checks from the repository root after the initial workspace build; typecheck reads Pattern Core's generated declarations.
 
 ~~~bash
 pnpm --filter @ai-bead-pattern/ai-gateway typecheck
 pnpm --filter @ai-bead-pattern/ai-gateway test
 ~~~
 
-Provider 合同测试与真实模型烟测分开。各 sidecar 的 README 维护端口、模型缓存和设备选择，完整执行链路见 [架构](../../docs/architecture.md)。
+Provider contract tests and real-model smoke tests run separately. Each sidecar README documents its ports, model cache and device selection. See the [architecture guide](../../docs/architecture.md) for the full execution path.

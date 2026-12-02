@@ -1,6 +1,6 @@
 # SSH 远程开发与运行
 
-配置了 .tools/remote/connection.json 的 Windows 副本是入口和备份，Linux 工作树为主。远端保存代码与必要数据，Windows 用 SSH 执行 Bash 并转发页面端口。
+本页适用于已配置 .tools/remote/connection.json 的 Windows 副本。代码和必要数据放在 Linux 工作树，Windows 用 SSH 执行 Bash、转发网页端口并保存备份。
 
 ## 连接与修改
 
@@ -37,9 +37,9 @@ pnpm exec playwright install chromium
 PORT=4177 pnpm demo:quick
 ~~~
 
-bootstrap 的 core 安装主线环境，all 安装全部配置的 sidecar 环境。版本由脚本和锁文件固定，Python 依赖按服务隔离。不要通过系统 pip 改造服务器环境。
+bootstrap 的 core 安装主线环境，all 安装所有已配置的 sidecar 环境。脚本和锁文件固定版本，每个 Python 服务使用独立环境；保留系统 pip 环境不变。
 
-使用模型前按对应 README 预取权重。共享 GPU 通过当前分配的 CUDA_VISIBLE_DEVICES 或服务 --gpu 参数明确选择；不要照抄别人的 GPU 编号。纯文档、普通单元测试无需启动模型训练。
+使用模型前，按对应 README 预取权重，并通过 CUDA_VISIBLE_DEVICES 或服务 --gpu 参数选择分配给你的设备。文档检查和普通单元测试无需启动模型训练。
 
 ## 服务与端口
 
@@ -65,4 +65,4 @@ bootstrap 的 core 安装主线环境，all 安装全部配置的 sidecar 环境
 
 .tools、.venv 或 output/tests 可以链接到个人临时盘。删除前解析真实路径，确认目标归属于本项目；不跟随链接清理外部数据。临时盘不可作为人工标注、冻结快照、图像或 adapter 的唯一副本。
 
-教师备份使用 teacher-review.ps1 的 backup 操作，校验 SHA-256。清理对象是已结束的安装／测试日志和可重建报告；活动服务、进行中的训练任务及冻结审核包不按扩展名批量删除。
+教师备份使用 teacher-review.ps1 的 backup 操作，校验 SHA-256。清理时只选择已结束的安装／测试日志和可重建报告，保留活动服务、训练任务和冻结审核包。

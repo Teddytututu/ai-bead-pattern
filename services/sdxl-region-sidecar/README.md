@@ -1,12 +1,14 @@
-# SDXL 区域生成实验
+# SDXL region-generation experiment
 
-服务在完整拼豆格图的指定区域生成候选，使用 SDXL Inpainting 及可选 LoRA。它不承担高清图到 256 卡通图的教师审核，也不是 256 到 32／64 的全图网格网络。
+[Simplified Chinese](README.zh-CN.md)
 
-请求遵循 [region-generation-v3](../../docs/region-generation-v3.md)。工作台产品入口使用辅助蒙版，独立眼睛标注使用 [训练目标协议](../../docs/region-annotation-guide.md)。
+This service generates candidates inside a selected area of a complete bead grid, using SDXL Inpainting and an optional LoRA. The source-to-256 cartoon-review workflow runs separately. A full-grid network for 256-to-32/64 conversion is not implemented.
 
-## 运行
+Requests follow [region-generation-v3](../../docs/region-generation-v3.md). The product workbench uses guidance masks; eye-target annotation follows the separate [training-target protocol](../../docs/region-annotation-guide.md).
 
-在远端仓库根目录：
+## Run
+
+From the remote repository root, with uv available:
 
 ~~~bash
 pnpm sdxl:setup
@@ -15,23 +17,23 @@ pnpm sdxl:test
 pnpm build
 ~~~
 
-获得 GPU 后设置 CUDA_VISIBLE_DEVICES，再运行 pnpm sdxl:start；pnpm demo:sdxl 联合启动实验 Demo。默认 sidecar 为 127.0.0.1:7117，SDXL_REGION_PORT 可覆盖。Demo 使用 SDXL_REGION_ENDPOINT，实验页面为 /apps/demo/region.html。
+Once a GPU is assigned, set CUDA_VISIBLE_DEVICES and run pnpm sdxl:start. pnpm demo:sdxl starts the experimental Demo with the service. The default sidecar address is 127.0.0.1:7117; SDXL_REGION_PORT overrides it. The Demo uses SDXL_REGION_ENDPOINT, and its experiment page is /apps/demo/region.html.
 
-固定模型与依赖见 [模型实现](src/sdxl_region_sidecar/engine.py)、pyproject.toml 和 uv.lock。默认 model CPU offload；SDXL_REGION_OFFLOAD=sequential 可切换低显存路径，速度需实测。
+Pinned models and dependencies are recorded in the [model implementation](src/sdxl_region_sidecar/engine.py), pyproject.toml and uv.lock. The default is model CPU offload. SDXL_REGION_OFFLOAD=sequential selects the lower-memory path; measure its speed on your hardware.
 
-## 操作与接口
+## Workflow and interface
 
-1. 导入 ≤64×64 完整格图，指定编辑格、锁定格、肤色和 prompt。
-2. POST /v1/regions/prepare 确认周边与配色，取得 contextSha256。
-3. POST /v1/regions/generate 携带同一请求及指纹，取得 candidate 或 rejected。
-4. 人工检查候选后接受／拒绝，可撤销，并导出格图与回放。
+1. Import a complete grid no larger than 64×64, then choose editable cells, locked cells, a skin color and a prompt.
+2. POST /v1/regions/prepare to confirm the context and palette, and receive contextSha256.
+3. POST /v1/regions/generate with the same request and fingerprint to receive candidate or rejected.
+4. Inspect the candidate, accept or reject it, undo if needed, then export the grid and replay.
 
-输入变化后必须重新 prepare。有效编辑区铺肤色作为条件图底色，范围外和锁定格不变。结构检查能拒绝明显空白、无变化或单色结果，但不能保证眼睛语义正确。
+Run prepare again whenever the input changes. The editable area is filled with the selected skin color in the conditioning image. Locked cells and cells outside that area stay unchanged. Structural checks reject uncovered or transparent edited cells and outputs with no cell changes. Detail-repair mode adds flatness and unchanged-region checks. Inspect the candidate to judge its eye shape and meaning.
 
-/health 返回服务状态，/v1/regions/example 提供合成样例。错误包括 422 参数／过期上下文、409 忙、503 模型或资源问题。单进程串行推理；网页断线不保证中止已经开始的 GPU 计算。
+/health reports service status and /v1/regions/example supplies a synthetic example. Errors include 422 for parameters or stale context, 409 for a busy service and 503 for model or resource problems. Inference runs serially in one process. A browser disconnect may leave GPU work running.
 
-## Adapter 与测试
+## Adapter and tests
 
-服务器用 SDXL_REGION_LORA 指定文件，相邻 adapter.json 保存 baseModel、baseRevision 和 sha256。请求 adapter=configured 才使用它，none 明确停用；浏览器不能指定任意权重路径。
+Set SDXL_REGION_LORA on the server to choose a file. The companion manifest uses the weight path with its suffix replaced by .json, for example adapter.json; it records baseModel, baseRevision and sha256. A request uses the adapter only with adapter=configured; none disables it. The browser cannot supply arbitrary weight paths.
 
-pnpm sdxl:smoke、sdxl:lora-smoke、sdxl:vae-smoke 都需要显式设备和新的输出目录。LoRA 单步烟测是合成诊断，不是质量训练。正式模型是否可用须依据训练产物和独立评测，不能依据脚本存在或健康检查判断。
+pnpm sdxl:smoke, sdxl:lora-smoke and sdxl:vae-smoke require an explicit device and a new output directory. The single-step LoRA smoke test is a synthetic diagnostic. Use training artifacts and independent evaluation to decide whether an adapter is ready for use.

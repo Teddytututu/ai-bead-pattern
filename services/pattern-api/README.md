@@ -1,10 +1,12 @@
 # Pattern API v1
 
-Node HTTP、Worker 和 SQLite 组成的异步图纸服务。确定性生成不需要 GPU；neural-analysis 可接入主体分析模型。它与浏览器 Demo 的模型代理是独立入口。
+[Simplified Chinese](README.zh-CN.md)
 
-## 启动
+An asynchronous bead-pattern service built with Node HTTP, a Worker and SQLite. Deterministic generation runs without a GPU; neural-analysis adds optional subject-analysis models. This service has its own entry point, separate from the browser Demo's model proxy. It requires Node.js 24.13.0 or later.
 
-在远端仓库根目录：
+## Start
+
+From the remote repository root:
 
 ~~~bash
 source scripts/dev/remote-env.sh
@@ -12,22 +14,22 @@ cp services/pattern-api/.env.example services/pattern-api/.env
 pnpm api:dev
 ~~~
 
-只在尚无个人 .env 时复制示例。默认端口 7105，默认数据目录 services/pattern-api/data。生产部署关闭 PATTERN_DEV_AUTH，配置 NODE_ENV=production、WECHAT_APP_ID 和 WECHAT_APP_SECRET，并使用 HTTPS 与持久数据卷。
+Copy the example only if you do not already have a personal .env. The default port is 7105 and the data directory is services/pattern-api/data. For production, disable PATTERN_DEV_AUTH, set NODE_ENV=production, WECHAT_APP_ID and WECHAT_APP_SECRET, and use HTTPS with a persistent data volume.
 
-[OpenAPI](openapi.json)和[共享契约](../../packages/pattern-api-contracts/src/index.ts)定义请求。响应使用 data/requestId 或 error/requestId 信封。
+The [OpenAPI spec](openapi.json) and [shared contracts](../../packages/pattern-api-contracts/src/index.ts) define the requests. Responses use data/requestId or error/requestId envelopes.
 
-## 调用流程
+## Request flow
 
-1. /v1/auth/dev 提供开发身份；真实客户端经 wx.login 后调用 /v1/auth/wechat。
-2. /v1/capabilities 查询能力，/v1/palettes 选择色卡及版本。
-3. POST /v1/images，以 multipart 的 file 上传，使用 Bearer token。
-4. POST /v1/pattern-jobs，使用唯一 Idempotency-Key；相同操作重试复用该键。
-5. 轮询 /v1/pattern-jobs/{jobId}；成功后读取其 /result。
-6. 选择候选，访问 /exports/{candidateId}?format=png|csv|json。
+1. Use /v1/auth/dev for development identity. A real client calls /v1/auth/wechat after wx.login.
+2. Read /v1/capabilities and choose a palette and version from /v1/palettes.
+3. POST /v1/images with the image in the multipart file field and a Bearer token.
+4. POST /v1/pattern-jobs with a unique Idempotency-Key. Reuse the key when retrying the same operation.
+5. Poll /v1/pattern-jobs/{jobId}; read its /result after success.
+6. Choose a candidate and request /exports/{candidateId}?format=png|csv|json.
 
 ~~~json
 {
-  "imageId": "上传返回的 imageId",
+  "imageId": "<uploaded-imageId>",
   "paletteId": "mard-291",
   "route": "deterministic",
   "options": {
@@ -44,29 +46,31 @@ pnpm api:dev
 }
 ~~~
 
-固定格数支持 32／48／64／96，单图最多 48 色、3 个候选。省略色卡版本时冻结当前版本，未知版本会被拒绝。
+The [request example](README.zh-CN.md#request-example) uses a fixed 64-by-64 canvas, a budget of 24 colors and up to 3 candidates. Its imageId placeholder means the identifier returned by the upload step; replace it with that identifier before sending the request.
 
-## 结果与参数
+Fixed grids support 32/48/64/96. Each image can use at most 48 colors and 3 candidates. Omitting a palette version freezes the current version; an unknown version is rejected. An optional inventory object supplies counts by color ID; omitted colors have unrestricted stock.
 
-- task state 表示执行状态；generationStatus 表示图纸质量，两者不能混为一谈。
-- best-effort 必须经用户检查并使用 acceptBestEffort=true 才能导出不合格候选；无候选时没有图纸。
-- 网格 -1 是空板，其他索引引用 colors，材料统计只计算占用格。
-- valueMode 支持 preserve／adaptive／stylized；valueStrength 为 0–1。零强度不改变明暗，不代表材料量化零色差。
-- contours 的 external／internal 分别控制外／内轮廓，可指定合规 colorId。MARD 的 H7 填色排除和统一深色描边不套用到 Perler。
-- 不接受 featureOverrides，不返回 featurePlacements，也没有模板修正能力。
+## Results and options
 
-## 模型与手机
+- task state describes execution; generationStatus describes pattern quality.
+- Review a best-effort candidate and set acceptBestEffort=true to export it. If generation returns no candidate, there is no pattern to export.
+- Grid index -1 is an empty cell. Other indices reference colors; material counts include occupied cells only.
+- valueMode accepts preserve/adaptive/stylized, and valueStrength ranges from 0–1. Zero strength leaves lightness unchanged before material quantization, which can still introduce color error.
+- contours.external and contours.internal control the outer and inner contours. You can set an allowed colorId. MARD's H7 fill exclusion and dark-outline policy do not apply to Perler.
+- Facial-template correction has been removed: featureOverrides is rejected and featurePlacements is not returned.
 
-设置 SAM2_ENDPOINT 可启用 Grounded-SAM-2；只设置 REMBG_ENDPOINT 时只有主体抠图证据。严格模式在分析失败时报错，best-effort 降级会返回警告和实际路线。
+## Models and mobile clients
 
-远程分析端点需配置 REMOTE_ANALYSIS_LABEL，客户端取得同意后传 consentToRemoteAnalysis。客户端不能自行指定模型 URL。手机接入见 [小程序说明](../../apps/wechat-miniapp/README.md)。
+Set SAM2_ENDPOINT for Grounded-SAM-2. With only REMBG_ENDPOINT, analysis supplies a subject cutout. Strict mode fails when analysis fails; best-effort fallback reports a warning and the route actually used.
 
-## 持久化和限制
+Remote analysis requires REMOTE_ANALYSIS_LABEL and client consent through consentToRemoteAnalysis. Clients cannot choose a model URL. See the [mini-program guide](../../apps/wechat-miniapp/README.md) for mobile integration.
 
-上传支持 JPEG／PNG／WebP，最多 5 MiB、2000 万像素，拒绝动画并规范化至最长边 1024，保留透明度。默认保存 24 小时；运行任务引用的图片不会提前清理。
+## Storage and limits
 
-默认单实例、一个计算 Worker、20 个排队槽位；每用户最多 3 个活动任务、100 个有效任务和 10 张图片。断网不取消任务，可凭 jobId 恢复。显式取消终止任务，重启后原运行任务标记 SERVICE_RESTARTED；旧算法排队任务不能伪装成新版本完成。
+Uploads accept JPEG/PNG/WebP, up to 5 MiB and 20 million pixels. Animated images are rejected. Images are resized to a longest edge of at most 1024 without enlarging smaller images, while retaining transparency. The default retention period is 24 hours; images referenced by active jobs are protected from cleanup.
 
-精确配额、超时和错误以 [server.ts](src/server.ts)为准。当前不支持多个实例同时调度同一个数据库。真实微信登录、域名与真机权限仍需部署验收。
+The default setup uses one instance, one compute Worker and 20 queue slots. Each user can have up to 3 active jobs, 100 unexpired jobs and 10 images. A disconnected client can resume with jobId. Explicit cancellation stops the job. After a service restart, running jobs are marked SERVICE_RESTARTED; queued jobs from an older algorithm cannot finish under a new version identity.
 
-验证使用 pnpm test:api 和 pnpm typecheck。修改接口后运行 node scripts/maintenance/generate-pattern-openapi.mjs 更新规范。
+See [server.ts](src/server.ts) for the exact quotas, timeouts and errors. Scheduling the same database from multiple instances is not supported. Real WeChat login, domain configuration and device permissions require deployment checks.
+
+Run pnpm test:api and pnpm typecheck for validation. After an interface change, run node scripts/maintenance/generate-pattern-openapi.mjs to update the specification.

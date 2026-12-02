@@ -1,6 +1,6 @@
 # 人像分析评测
 
-Vision Gate 评测原图人像分析证据在固定 48×48 参考网格上的位置和区域质量。它不评测 SDXL 卡通风格，也不表示第二阶段网格网络已实现。
+Vision Gate 把原图中的人像分析结果映射到固定 48×48 参考网格，评测位置和区域质量。SDXL 卡通风格与第二阶段网格网络另行评测，后者尚未实现。
 
 ## 数据和指标
 
@@ -15,7 +15,7 @@ Vision Gate 评测原图人像分析证据在固定 48×48 参考网格上的位
 | 衣物 Dice >0.50 | ≥80% 样本 |
 | 高置信硬关键点失配 | ≤2% |
 
-报告另含校准误差、Brier 分数和逐样本诊断。真实结果固定数据、协议、模型和图像身份。
+报告同时给出校准误差、Brier 分数和逐样本诊断，并记录数据、协议、模型和图像身份。
 
 ## 验证评测器
 
@@ -24,4 +24,4 @@ pnpm vision-gate:fixtures --output work/vision-gate/protocol
 pnpm vision-gate:report --manifest work/vision-gate/protocol/manifest.json --predictions work/vision-gate/protocol/predictions.jsonl --output work/vision-gate/protocol/report.md --json work/vision-gate/protocol/summary.json --diagnostics work/vision-gate/protocol/diagnostics
 ~~~
 
-fixtures 生成合成标签和完美预测，只检查 schema、统计、CLI 及导出。真实人工数据必须使用独立数据集身份，不能把夹具报告当作模型准确率。
+fixtures 生成合成标签和完美预测，用来检查 schema、统计、CLI 和导出。模型准确率使用另有数据集身份的真实标注计算。

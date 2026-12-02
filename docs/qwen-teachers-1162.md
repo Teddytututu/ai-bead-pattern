@@ -1,6 +1,6 @@
 # Qwen 卡通教师图：1,162 张下载与使用说明
 
-本项目采用 2026-10-13 冻结的 **1,162 张合格 Qwen 卡通教师图**。下载方式为 **1,154 张基础包＋8 张补充包**，合并后得到完整数据集。
+下载 **1,154 张基础包＋8 张补充包**，合并后即为本项目采用的 **1,162 张合格 Qwen 卡通教师图**。这批数据冻结于 2026-10-13。
 
 ## 下载
 
@@ -48,7 +48,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath 'Qwen-Chen-qualified-teachers-1154-2
 Get-FileHash -Algorithm SHA256 -LiteralPath 'Qwen-Chen-qualified-additional-8-20261013.zip'
 ```
 
-发布时已完成原生结果哈希、图片解码、源图／结果／生成记录／参数绑定检查，以及 ZIP CRC 和文件清单哈希检查。GitHub 两个下载资产的文件大小及 SHA-256 与本地核验结果一致；补充包已完整下载回验。
+发布记录包含原生结果哈希、图片解码、源图／结果／生成记录／参数对应关系，以及 ZIP CRC 和文件清单哈希检查。两个 GitHub 下载包的文件大小与 SHA-256 均与本地记录一致，补充包也已下载核对。
 
 ## 来源、审核与分组
 
@@ -69,4 +69,4 @@ Get-FileHash -Algorithm SHA256 -LiteralPath 'Qwen-Chen-qualified-additional-8-20
 
 教师图来自 Qwen 原图编辑流程，保留逐图提示词、种子和参数记录；固定设置为 BF16、768 分辨率参数、40 步、CPU offload、KVcache，后续迭代采用分块编码和整帧 BF16 VAE 解码。人工历史选择与严格视觉审核标准均保留。
 
-这批原生图可用于后续配对数据准备。产品的 256×256 输入需按 [训练路线](training.md)另行建立固定预处理，并保留当前 train／validation／test 分组。训练启动、模型效果和产品接入分别按相应阶段验收。
+这批原生图用于后续配对数据准备。产品需要的 256×256 输入按 [训练路线](training.md)另建固定预处理，并保留现有 train／validation／test 分组。下载教师图后，训练、模型评测和产品接入仍需分别完成；仓库尚无本地 Qwen 推理服务。

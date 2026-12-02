@@ -1,23 +1,25 @@
-# 微信小程序示例
+# WeChat mini-program example
 
-客户端负责选图、上传、创建异步任务、候选预览、材料清单和 PNG／CSV／JSON 下载。生成在 Pattern API 服务端执行，手机端不加载 SDXL 或网格神经网络。
+[Simplified Chinese](README.zh-CN.md)
 
-## 接入
+The client lets users select an image, upload it, create a job, preview candidates, inspect materials and download PNG/CSV/JSON files. Pattern API generates the patterns on the server. The phone does not load SDXL or a grid network.
 
-1. 在远端启动 [Pattern API](../../services/pattern-api/README.md)。
-2. 修改 config.ts 的 apiBaseUrl。开发配置的 127.0.0.1 只适用于当前设备，不能让手机访问电脑。
-3. 在远端运行 pnpm wechat:build，得到 SDK 和页面 JavaScript；按远程开发流程同步构建产物后，在微信开发者工具导入本目录。
-4. 真实登录清空 devUserId，配置自己的 AppID 和 HTTPS API；AppSecret 只放服务端。
-5. 配置 request／uploadFile／downloadFile 域名，在 Android／iOS 验证登录、后台恢复、下载和相册权限。
+## Connect the client
 
-页面从 API 加载 MARD、Perler、通用色卡，支持尺寸、用色、明暗强度以及内外轮廓。模板五官参数已删除。
+1. Start [Pattern API](../../services/pattern-api/README.md) on the remote host.
+2. Set apiBaseUrl in config.ts. The development address 127.0.0.1 refers to the device using it; a phone cannot use that address to reach your computer.
+3. Run pnpm wechat:build from the remote repository root to build the SDK and page JavaScript. Sync the build outputs through the remote-development workflow, then import this directory into WeChat Developer Tools.
+4. For real login, clear devUserId and configure your AppID and HTTPS API. Keep AppSecret on the server.
+5. Configure the request/uploadFile/downloadFile domains. Check login, background recovery, downloads and photo permissions on Android/iOS.
+
+The page loads MARD, Perler and generic palettes from the API. It supports grid size, color budget, lightness strength and inner/outer contours. Facial-template parameters have been removed.
 
 ## SDK
 
-[wechat-client](../../packages/wechat-client/)通过可注入 wx 适配器运行，提供 ESM／CommonJS 构建。
+[wechat-client](../../packages/wechat-client/) accepts an injectable wx adapter and provides ESM/CommonJS builds.
 
 ~~~ts
-const client = new WechatPatternClient({ baseUrl: 'https://你的API域名', wx })
+const client = new WechatPatternClient({ baseUrl: 'https://your-api-domain', wx })
 await client.login()
 const image = await client.uploadImage(tempFilePath)
 const job = await client.createPatternJob({ imageId: image.imageId }, requestKey)
@@ -28,6 +30,8 @@ if (terminal.state === 'succeeded') {
 }
 ~~~
 
-同一次请求重试复用 requestKey。退后台停止轮询，回前台用 jobId 恢复；停止轮询不等于取消服务端任务。SDK 的 cancelJob 才提交取消。
+The [SDK example](README.zh-CN.md#sdk-example) shows login, upload, job creation, polling and result retrieval. The baseUrl string in that example is a placeholder for your HTTPS API domain; keep the API credentials on the server.
 
-图片上传前展示处理及保留说明。PNG 经用户操作保存到相册，CSV／JSON 可由用户选择分享。编译和 HTTP 测试不代替真实微信环境验收。
+Reuse requestKey when retrying the same request. Stop polling while the app is in the background, then resume with jobId in the foreground. Stopping polling leaves the server job running; call the SDK's cancelJob to request cancellation.
+
+Show the processing and retention notice before upload. Users can save a PNG to their photo album or choose to share CSV/JSON files. Check those actions in the real WeChat environment after compilation and HTTP tests.

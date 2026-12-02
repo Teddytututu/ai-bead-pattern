@@ -12,6 +12,6 @@ flowchart TD
   H --> I["Explicit API best-effort draft"]
 ```
 
-`packages/pattern-core/src/pipeline.ts` owns the final recount after all seam edits. `inventory.ts` preserves an omitted color key as unrestricted stock. `services/pattern-api/src/worker.ts` carries final shortages into candidate views; `server.ts` enforces opt-in and adds the list to warning JSON. UI current-candidate validity is a separate rule.
+`packages/pattern-core/src/pipeline.ts` recounts materials after the final seam edits. In `inventory.ts`, an omitted color key means unrestricted stock. `services/pattern-api/src/worker.ts` passes shortages to candidate views, and `server.ts` requires explicit opt-in before exporting an invalid candidate with warning JSON. The UI must check the selected candidate’s validity.
 
-Analysis adapters can supply masks and regions. SAM/GroundingDINO support on the analysis side does not mean facial protection is active in the generation entry point: facial fields are filtered there. No model service is contacted by the offline tour.
+Analysis adapters supply masks and regions. The generation entry point filters facial fields from SAM/GroundingDINO analysis, so those fields do not guide facial protection. The offline tour uses no model services.

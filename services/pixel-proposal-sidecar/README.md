@@ -1,10 +1,14 @@
-# 像素风图像提案实验
+# Pixel-art proposal experiment
 
-服务使用固定 PixelArt Sprite checkpoint 和 SD 1.5 LCM-LoRA，提供 learned-pixelization 与 generative-proposal 两类 img2img 提案。它是 Demo 的可选路线，不是当前独立 SDXL 教师，也不是已训练的第二阶段网格模型。
+[Simplified Chinese](README.zh-CN.md)
 
-输入等比放入推理画布，结果缩小后仍需经过 Pattern Core 的网格处理、材料映射及质量检查。工作像素尺寸不等于最终拼豆格数，生成图也可能改变语义。
+This service uses a pinned PixelArt Sprite checkpoint and SD 1.5 LCM-LoRA to produce learned-pixelization and generative-proposal img2img candidates. It is an optional Demo route, separate from the SDXL teacher and the planned second-stage grid model.
 
-## 使用
+Inputs are fitted into the inference canvas with their aspect ratio preserved. The resized result still passes through Pattern Core for grid sampling, material mapping and quality checks. Working-image dimensions and final bead-grid dimensions are separate settings; generated proposals can also change the subject's meaning.
+
+## Use
+
+Run these commands from the repository root with uv available.
 
 ~~~bash
 pnpm pixel-proposal:setup
@@ -13,6 +17,6 @@ pnpm build
 pnpm demo:ai
 ~~~
 
-默认 sidecar 127.0.0.1:7101，PIXEL_PROPOSAL_PORT 可覆盖，Demo 配置 PIXEL_PROPOSAL_ENDPOINT。首次真实生成可能下载固定 revision 权重并占用 GPU，须先明确设备。
+The default sidecar address is 127.0.0.1:7101; PIXEL_PROPOSAL_PORT overrides it. Configure PIXEL_PROPOSAL_ENDPOINT in the Demo. The first real generation may download pinned-revision weights and use a GPU, so select the device before starting.
 
-FastAPI 接收请求，每个 seed 由独立 worker 执行并校验输出，临时文件在请求后清理。模型配置以服务源码和 uv.lock 为准。提案可用于实验比较，不作为身份、姿态或材料合法性的保证。
+FastAPI accepts requests. A separate worker generates each seed. The parent validates the returned output and removes the temporary files. Service code and uv.lock define the model configuration. Compare proposals experimentally and review identity, pose and material validity before using them.

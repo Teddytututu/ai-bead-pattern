@@ -1,6 +1,6 @@
 # 独立眼睛训练标注
 
-入口为 /apps/training-annotation/，通过 Demo 的 SSH 转发访问。旧 /apps/demo/annotation.html 跳转到此页面。该页面标记完整拼豆格图上的目标，不调用模型替代人工标注。
+通过 Demo 的 SSH 转发打开 /apps/training-annotation/，在完整拼豆格图上标记眼睛目标。旧 /apps/demo/annotation.html 会跳转到这里。目标由标注者确认，页面不调用模型。
 
 ## 操作
 
@@ -16,7 +16,7 @@
 
 图库按 20 张一批加载，末批可以不足 20 张。实际可用条目由服务器格图索引决定；原始图片 manifest 不能替代逐格 JSON。
 
-切换、跳过与刷新保留浏览器草稿，远端封存才是持久记录。默认眼睛记录位于 output/region-annotations/eyes，可由 EYE_ANNOTATION_DIR 设置，或继承 REGION_ANNOTATION_DIR 下的 eyes 子目录。
+切换、跳过和刷新时可恢复浏览器草稿；需要长期保存的记录请封存到远端。默认眼睛记录位于 output/region-annotations/eyes，可由 EYE_ANNOTATION_DIR 设置，或继承 REGION_ANNOTATION_DIR 下的 eyes 子目录。
 
 保存内容包含完整格图、眼睛目标蒙版、肤色、prompt、内容版本和来源。新记录的 maskPurpose 为 training-target，遵循 eye-annotation-v1；旧记录按原契约读取，不重算已有哈希。
 
@@ -29,6 +29,6 @@
 | 模型调用 | 可调用 SAM2／SDXL | 不调用模型替代目标 |
 | 保存结果 | 当前图纸及生成回放 | 独立目标记录 |
 
-工作台的内部入口可以带出完整格图重新标注，不继承辅助框或自动确认。产品回放不直接成为训练真值，封存也不自动表示已满足来源资格和数据划分要求。
+工作台入口会带出完整格图供重新标注，辅助框和确认状态不会一并带入。封存后还需核对来源资格和数据划分，产品回放也需审核后才能用作训练目标。
 
-原图到卡通图的 A/B 选择使用另一套 [教师审核](../apps/teacher-review/README.md)。它与眼睛标注共同服务研究，但都不是已经完成的第二阶段全图配对数据集。
+原图到卡通图的 A/B 选择使用另一套 [教师审核](../apps/teacher-review/README.md)。两套流程各保存一部分研究数据，第二阶段全图配对仍需另建。

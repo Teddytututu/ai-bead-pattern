@@ -1,15 +1,17 @@
-# 实体材料色卡
+# Physical bead palettes
 
-此目录保存冻结的材料数据，由 [material-palettes](../../packages/material-palettes/)注册并提供内容版本。
+[Simplified Chinese](README.zh-CN.md)
 
-| 文件 | 登记数量 | 自动匹配 |
+This directory holds frozen material data. [material-palettes](../../packages/material-palettes/) registers each palette and supplies its content version.
+
+| File | Registered colors | Automatic matching |
 | --- | ---: | --- |
-| generic-24.json | 24 | 演示和测试色板 |
-| mard-291.json | 291 | 应用 MARD 专属填色与描边策略 |
-| perler-123.json | 123 | 118 个普通色，5 个特殊材质仅登记 |
+| generic-24.json | 24 | Demo and test palette |
+| mard-291.json | 291 | Uses the MARD-specific fill and outline policy |
+| perler-123.json | 123 | 118 ordinary colors; 5 special finishes are listed but excluded |
 
-id／code 表示材料身份，RGB／HEX 是屏幕参考，不是实物色差校准。透明材料与空板不同：图纸中只有空板索引表示不放珠子。
+id/code identify the material. RGB/HEX values are screen references, not measurements of physical color error. A transparent bead still occupies a cell; only the empty-cell index means that no bead is placed.
 
-MARD 来源及 revision 保存在 JSON 元数据；Perler 的商品、参考色、图片哈希和排除项见 [来源记录](sources/perler-123-provenance.json)及[重建说明](../../docs/perler-123.md)。第三方许可文本保留在 sources，不属于过期日志。
+MARD sources and revision are stored in the JSON metadata. Perler products, reference colors, image hashes and exclusions are recorded in the [source records](sources/perler-123-provenance.json) and [rebuild guide](../../docs/perler-123.md). Keep third-party license texts in sources with the data.
 
-修改数据需同时验证注册表、版本哈希、自动匹配限制、导出色号与材料统计，不能仅替换显示名称。
+After changing material data, check the registry, version hashes, matching restrictions, exported color codes and material counts together. Even display-name changes need these consistency checks.

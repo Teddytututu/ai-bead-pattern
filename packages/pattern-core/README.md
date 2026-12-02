@@ -1,29 +1,31 @@
 # Pattern Core
 
-纯 TypeScript 图纸核心。输入已解码的 RGBA、实体色卡、生成选项及可选 ImageAnalysis，输出候选网格、材料统计、评分和诊断。核心不读取文件、不调用模型，也不处理登录或上传。
+[Simplified Chinese](README.zh-CN.md)
 
-## 当前职责
+A TypeScript core for bead-pattern generation. It takes decoded RGBA, a physical palette, generation options and optional ImageAnalysis, then returns candidate grids, material counts, scores and diagnostics. File access, model calls, login and uploads are handled by callers.
 
-- 32／48／64／96 等画布规划、主体占位与源图映射。
-- A0/A1 采样对照，以及 MVP 结构、轮廓、明暗、配色和精修路线。
-- 保护主体轮廓、身体关键点、非五官部件边界、细线和锁定格。
-- 区分空板与白珠，处理材料数量及可自动匹配颜色。
-- 返回 recommended、bestEffort 或无有效候选，导出 SVG／材料 CSV 等核心格式。
-- adapt 对已有图纸的固定格与材料变化进行适配。
+## Responsibilities
 
-算法版本为 0.12.1-material-checks。生成入口移除眼、鼻、嘴等五官关键点和部件蒙版的引导：五官按输入像素统一采样、配色和清理，不预留五官颜色或格子，也不按五官完整性否决候选。主体蒙版、身体与耳朵等轮廓结构继续参与规划。通用 importanceMap 仍参与统一采样。来源分析由调用方保留，生成时过滤副本。
+- Plan canvases such as 32/48/64/96, subject occupancy and source-image mapping.
+- Provide A0/A1 sampling baselines and the MVP route for structure, contours, lightness, palette selection and cleanup.
+- Preserve subject contours, body keypoints, non-facial part boundaries, thin lines and locked cells.
+- Keep empty cells separate from white beads and apply material-availability restrictions.
+- Return recommended, bestEffort or no valid candidate, and export core formats such as SVG and material CSV.
+- Use adapt to apply fixed-cell constraints and material changes to an existing pattern.
 
-规则五官模板、模板搜索与补色已删除；不再接收 featureOverrides 或返回 featurePlacements。实验分析／规划接口继续接受关键点证据，用于独立研究与诊断。
+The algorithm version is 0.12.1-material-checks. The generation entry point filters out eye, nose and mouth keypoints and part masks. Facial pixels go through the same sampling, palette and cleanup steps as the rest of the image: no reserved facial colors or cells, and no rejection based on facial completeness. Subject masks, body parts and ear contours still guide planning. The general importanceMap also remains in sampling. Filtering uses a copy, so callers retain the original analysis.
 
-## 调用
+Rule-based facial templates, template search and added template colors have been removed. featureOverrides is no longer part of the input contract, and featurePlacements is no longer returned. Experimental analysis and planning interfaces still accept keypoint evidence for research and diagnostics.
+
+## Call the generator
 
 ~~~ts
 import { createPatternAlgorithm } from '@ai-bead-pattern/pattern-core'
 
 const result = await createPatternAlgorithm().generate({
-  image,       // width、height、RGBA data
+  image,       // width, height and RGBA data
   palette,     // MaterialPalette
-  analysis,    // 可省略的主体、部件和关键点证据
+  analysis,    // optional subject, part and keypoint evidence
   options: {
     canvas: { mode: 'fixed', size: { width: 64, height: 64 } },
     styles: ['faithful'],
@@ -35,14 +37,16 @@ const result = await createPatternAlgorithm().generate({
 const candidate = result.recommended ?? result.bestEffort
 ~~~
 
-生成器完成全部清理和接缝改色后，按最终占用格核对 `palette.inventory`；超量候选带 `inventory-exceeded` 与逐色 `inventoryShortfalls`，不进入有效推荐。省略库存项表示不限量；独立 adapt 和导出入口不自动带入生成库存。颜色打印代码唯一，HEX 必须与整数 RGB 一致。
+The [TypeScript example](README.zh-CN.md#generation-example) calls createPatternAlgorithm with an image, palette, optional analysis and generation options, then selects result.recommended or result.bestEffort. The Chinese comments describe RGBA data and the optional subject, part and keypoint evidence; the example's code and parameter values are preserved.
 
-可运行的文件解码与一致性检查见 [CPU 示例](../../examples/cpu-pattern/README.md)，人类规则与语义证据见 [规划示例](../../examples/human-planning/README.md)。
+After cleanup and seam edits, the generator counts occupied cells against `palette.inventory`. An over-budget candidate carries `inventory-exceeded` and per-color `inventoryShortfalls`, and is excluded from valid recommendations. Omitted inventory entries are unrestricted. Independent adapt and export calls do not automatically inherit generation inventory. Printed color codes must be unique, and HEX must agree with integer RGB.
 
-调用方负责解析图片和明确处理 best-effort。完整类型以 [types.ts](src/types.ts)及[index.ts](src/index.ts)为准，实验规划接口位于 [experimental.ts](src/experimental.ts)。
+See the [CPU example](../../examples/cpu-pattern/README.md) for runnable file decoding and consistency checks, and the [planning example](../../examples/human-planning/README.md) for drawing principles and semantic evidence.
 
-## 开发与边界
+Callers decode images and decide how to handle best-effort results. [types.ts](src/types.ts) and [index.ts](src/index.ts) define the public types and exports; [experimental.ts](src/experimental.ts) contains the experimental planning interfaces.
 
-在仓库根目录运行 pnpm --filter @ai-bead-pattern/pattern-core test 或 typecheck。新增修改应验证真实行为，不只验证类型或快照。
+## Development and scope
 
-核心可作为 256 卡通图到低分辨率网格的基线与后处理，但当前不是训练好的网格神经网络。下一步的配对输入、目标与评测见 [训练路线](../../docs/training.md)。
+From the repository root, run pnpm --filter @ai-bead-pattern/pattern-core test or typecheck. Check the behavior affected by a change as well as its types.
+
+The core supplies a baseline and post-processing for turning a 256 cartoon into a low-resolution grid. A trained grid network is still planned. See the [training guide](../../docs/training.md) for its paired inputs, targets and evaluation.

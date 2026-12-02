@@ -1,10 +1,14 @@
-# OpenCLIP 图像对评分
+# OpenCLIP image-pair scoring
 
-服务使用 ViT-B-32、laion2b_s34b_b79k 的固定权重，比较原图与候选。模型 revision 及来源见 [contracts.py](src/openclip_sidecar/contracts.py)。
+[Simplified Chinese](README.zh-CN.md)
 
-图片等比放入 224×224 白底画布，返回语义相似度、类别分布保留和宠物／鸟类别边际。confidence 表达原图类别证据集中程度，不能当作候选的通过概率。原始向量仅在服务内缓存。
+This service compares a source image and a candidate with pinned ViT-B-32, laion2b_s34b_b79k weights. [contracts.py](src/openclip_sidecar/contracts.py) records the model revision and provenance.
 
-## 使用
+Images are fitted onto a 224×224 white canvas while preserving aspect ratio. The response includes semantic similarity, class-distribution retention and pet/bird class margins. confidence measures how concentrated the source-image class evidence is; it is not the candidate's probability of passing review. Raw vectors are cached inside the service only.
+
+## Use
+
+Run these commands from the repository root with uv available.
 
 ~~~bash
 pnpm openclip:setup
@@ -12,6 +16,6 @@ pnpm openclip:test
 pnpm openclip:start
 ~~~
 
-默认 127.0.0.1:7102，OPENCLIP_PORT 可覆盖；Demo 配置 OPENCLIP_ENDPOINT。OPENCLIP_DEVICE 和 OPENCLIP_PRECISION 选择设备与精度；共享 GPU 另设 CUDA_VISIBLE_DEVICES。
+The default address is 127.0.0.1:7102. Set OPENCLIP_PORT to change it and OPENCLIP_ENDPOINT in the Demo. OPENCLIP_DEVICE and OPENCLIP_PRECISION choose the device and precision. On a shared GPU host, also set CUDA_VISIBLE_DEVICES.
 
-pnpm openclip:smoke 接受 --reference、--candidate 和 --candidate-id，用于真实图像对运行检查。安装和单元测试不代替该检查，也不证明跨题材排序有效。固定比较集上的质量评测由 tools/auto-eval 管理。
+pnpm openclip:smoke accepts --reference, --candidate and --candidate-id to check inference on a real image pair. Use tools/auto-eval for quality evaluation on a fixed comparison set; installation and unit tests check different parts of the service.

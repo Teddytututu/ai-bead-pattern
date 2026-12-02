@@ -1,30 +1,34 @@
-# Grounded-SAM-2 主体与部件分析
+# Grounded-SAM-2 subject and part analysis
 
-服务使用固定 GroundingDINO Tiny + SAM 2.1 Small，提供自动主体／部件发现和带提示的实例分割。模型身份、revision 与来源记录见 [contracts.py](src/sam2_sidecar/contracts.py)，环境以 pyproject.toml 和 uv.lock 为准。
+[Simplified Chinese](README.zh-CN.md)
 
-## 输出
+This service uses pinned GroundingDINO Tiny + SAM 2.1 Small for automatic subject and part detection, plus prompted instance segmentation. [contracts.py](src/sam2_sidecar/contracts.py) records model identity, revision and provenance. pyproject.toml and uv.lock define the environment.
 
-自动路线保留实例类别、检测分数、SAM 分数、原图尺寸 RLE 蒙版及语义区域。请求部件能力时，在主体区域中识别眼、鼻、嘴、耳和身体部件，测量独立位置和局部方向。
+## Output
 
-缺失检测返回警告，不镜像补另一只眼、不制造几何蒙版、不补画五官。置信度不是已校准准确率，局部方向不等于三维头部姿态。
+The automatic route returns instance classes, detection scores, SAM scores, source-sized RLE masks and semantic regions. When part analysis is requested, it looks for eyes, nose, mouth, ears and body parts within the subject region, then measures their positions and local orientations.
 
-交互路线接受粗圈、框和正负点，输出候选掩码及选择依据。Gateway 管理超时，sidecar 串行执行模型调用。
+Missing part detections produce warnings; automatic analysis fails if no subject is detected. The service does not mirror an eye, invent a geometric mask or draw missing features. Confidence is uncalibrated, and local orientation is not a three-dimensional head-pose estimate.
 
-## 启动与连接
+The interactive route accepts rough outlines, boxes and positive or negative points. It returns candidate masks and the reason for the selection. The gateway manages timeouts; each model backend serializes its own inference calls.
+
+## Start and connect
+
+Run these commands from the repository root with uv available.
 
 ~~~bash
 pnpm sam2:setup
 pnpm sam2:prefetch
 pnpm sam2:test
-CUDA_VISIBLE_DEVICES=<已分配编号> pnpm sam2:start
+CUDA_VISIBLE_DEVICES=<assigned-gpu-id> pnpm sam2:start
 ~~~
 
-上面的 GPU 占位符需替换成实际编号，不能原样执行。也可设置 SAM2_DEVICE=cpu。默认地址 127.0.0.1:7103，SAM2_PORT 可覆盖；Demo 和产品 API 使用 SAM2_ENDPOINT。
+Replace `<assigned-gpu-id>` with the device assigned to you before running the startup command. SAM2_DEVICE=cpu selects CPU execution. The default address is 127.0.0.1:7103; SAM2_PORT overrides it. Both the Demo and product API use SAM2_ENDPOINT.
 
-先 pnpm build，再运行 pnpm demo:net，可按需联合启动 Demo 和主体服务。/health/grounded 检查联合模型状态。
+After pnpm build, pnpm demo:net can start the Demo and subject service together when needed. /health/grounded reports the combined model status.
 
-## 缓存与验证
+## Cache and checks
 
-setup／prefetch 提前取得固定权重；推理默认读取已有缓存。SAM2_ALLOW_RUNTIME_DOWNLOAD=1 才允许缺失权重在请求期间下载。普通缓存位于 .tools/huggingface/pinned。
+setup/prefetch fetch the pinned weights before use. Inference reads the cache by default; SAM2_ALLOW_RUNTIME_DOWNLOAD=1 permits downloading missing weights during a request. The usual cache is .tools/huggingface/pinned.
 
-pnpm sam2:smoke 和 pnpm sam2:grounded-smoke 会运行真实模型，需先分配设备。一次样例通过仅证明运行链路，不表示全部人像、动物或卡通图的分割质量合格。
+pnpm sam2:smoke and pnpm sam2:grounded-smoke run real models and need an assigned device. They check the inference path. Segmentation quality across portraits, animals and cartoons requires a separate image evaluation.

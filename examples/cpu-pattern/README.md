@@ -1,8 +1,10 @@
-# CPU 图纸最小示例
+# Minimal CPU example
 
-**从两张仓库实图出发，生成可以逐格复算的材料图纸。** 本目录使用已构建的 Pattern Core、材料目录与根依赖 sharp；不启动网页、API 或模型。命令工作目录均为仓库根目录，工具链为 Node 24 和 pnpm 11.19.0。
+[Simplified Chinese](README.zh-CN.md)
 
-## 安装、生成、读回
+Generate bead patterns from two repository images, then read the exports back to check every cell and material count. This example uses the built Pattern Core, material catalog and the root sharp dependency. It runs without a web app, API or model service. Run all commands from the repository root with Node 24 and pnpm 11.19.0.
+
+## Install, generate and read back
 
 ~~~bash
 npm exec --yes --package=pnpm@11.19.0 -- pnpm install --frozen-lockfile
@@ -11,66 +13,66 @@ node examples/cpu-pattern/generate.mjs --output output/cpu-pattern
 node examples/cpu-pattern/check.mjs output/cpu-pattern/pattern.json output/cpu-pattern/materials.csv
 ~~~
 
-已有指定 pnpm 时可使用 `pnpm example:cpu`，它先构建两个 CPU 包再运行默认青蛙样例。解码先应用 EXIF 方向，再转 sRGB/RGBA 并按比例缩到最长边不超过 512；不放大原图。示例明确选择 preserve/0 并关闭内外轮廓，让透明度和材料映射的行为容易复算；轮廓规则单独见 [人类规划示例](../human-planning/README.md)。示例注入固定时钟 0，让文档的 `generatedAt` 可重复；它不是运行日期。
+If the required pnpm version is already installed, `pnpm example:cpu` builds the two CPU packages and runs the default frog example. Decoding applies EXIF orientation, converts to sRGB/RGBA and resizes proportionally to a longest edge of at most 512 without upscaling. The example selects preserve/0 and disables inner and outer contours so transparency and material mapping are easier to inspect. See the [planning example](../human-planning/README.md) for contour behavior. A fixed clock value of 0 makes `generatedAt` reproducible; it is not the run date.
 
-| 默认输入 | 网格 | 颗数 | 材料种类 | 空格 |
+| Default input | Grid | Beads | Materials | Empty cells |
 | --- | --- | ---: | ---: | ---: |
 | `tests/fixtures/images/frog.jpg` | 32×32 | 1,024 | 12 | 0 |
 | `tests/fixtures/images/kitten.jfif` | 32×32 | 672 | 11 | 352 |
 
-第二张图运行：
+To run the second image:
 
 ~~~bash
 node examples/cpu-pattern/generate.mjs --input tests/fixtures/images/kitten.jfif --output output/cpu-kitten
 node examples/cpu-pattern/check.mjs output/cpu-kitten/pattern.json output/cpu-kitten/materials.csv
 ~~~
 
-`expected.json` 保存上述输入的 SHA-256、色卡版本、生成身份和逐色数量。它给复跑提供固定参照，不把这两张图的结果外推为所有图片的质量。
+`expected.json` stores the input SHA-256 values, palette version, generation identity and per-color counts as fixed regression references. The results describe these two images.
 
-## 输出文件的用途
+## Output files
 
-**成功标志以退出码 0 和本次写入的 `checks.json` 为准。**
+A successful run exits with 0 and writes a new `checks.json`.
 
-| 文件 | 内容 |
+| File | Contents |
 | --- | --- |
-| `request.json` | 输入文件身份、解码尺寸、色卡身份、选项与本次库存 |
-| `pattern.json` | `bead-pattern-document-v1`；行优先材料网格、颜色、逐色数量与 metadata |
-| `preview.png` | 由 JSON 同源网格逐格填 RGB；空格 alpha=0；最近邻放大 16 倍 |
-| `pattern.svg` | 每格打印实际色号，选择对比度更高的黑/白字，附材料数量图例 |
-| `materials.csv` | UTF-8 BOM、CRLF、完整引用与公式前缀转义，列为品牌/色卡/版本/色号/HEX/数量 |
-| `checks.json` | 独立重数 grid，比较 candidate 统计、文档、CSV 和声明库存；读回 PNG 的每个 RGBA 像素以及 SVG 的网格位置、填色、色号与至少 4.5:1 的名义文字对比度 |
-| `diagnostics.json` | 本次无合格候选或运行错误；相应退出码 2 或 1 |
+| `request.json` | Input identity, decoded dimensions, palette identity, options and supplied inventory |
+| `pattern.json` | `bead-pattern-document-v1`: row-major material grid, colors, per-color counts and metadata |
+| `preview.png` | RGB filled from the same JSON grid; empty cells use alpha=0; nearest-neighbor scaling by 16 |
+| `pattern.svg` | Actual color codes in each cell, black or white text chosen for contrast, and a material-count legend |
+| `materials.csv` | UTF-8 BOM, CRLF, full quoting and formula-prefix escaping; columns for brand, palette, version, code, HEX and quantity |
+| `checks.json` | Independent grid recount against candidate statistics, document, CSV and declared inventory; read-back checks of every PNG RGBA pixel and SVG cell position, fill, code and nominal text contrast of at least 4.5:1 |
+| `diagnostics.json` | No valid candidate or a runtime error, with exit code 2 or 1 respectively |
 
-该命令管理上表七个固定文件名。已解析合法命令的每次运行先清除旧成品；后续输入错误、生成失败或导出失败也不会留下旧 `checks.json`。目录内其它名称的文件保留。每次成功最后写 `checks.json`，恢复成功时清除上次诊断。请为每张希望保留的成品选择不同输出目录。
+The command manages the seven filenames above. Once the command line has been parsed successfully, each run clears its old outputs first. A later input, generation or export failure therefore cannot leave an old `checks.json`. Files with other names remain untouched. Success writes `checks.json` last and removes previous diagnostics. Choose a separate output directory for each result you want to keep.
 
-## 透明度与库存
+## Transparency and inventory
 
-**空板和白珠是两种数据，库存按实际有豆格计算。**
+Empty board and white beads are separate values. Inventory counts occupied cells.
 
-| 选项 | 语义 |
+| Option | Meaning |
 | --- | --- |
-| `--alpha mask`（默认） | 图片确有透明像素时，alpha 作为来源可追溯的主体蒙版；透明外部为空板；alpha 全低于 0.5 时拒绝生成 |
-| `--alpha composite` | 不建立主体蒙版，核心把 alpha 合成到背景色后采样；画幅内的透明区域会成为材料格 |
-| `--inventory JSON` | JSON 对象按 `colorId` 给非负整数数量；缺省某色表示不限量；0 不可选；正库存不足使候选不合格 |
-| `--grid N` | 1–96 的整数，输出 N×N；原图按比例放入，留白为空板 |
-| `--max-colors N` | 本示例限制 1–48；实际用色可以少于预算 |
-| `--palette ID` | 默认 `perler-123`，也可选 `mard-291` 或 `generic-24` |
+| `--alpha mask` (default) | If the image has transparent pixels, alpha supplies a subject mask with recorded provenance. The transparent exterior stays empty. Generation rejects an image whose alpha is entirely below 0.5. |
+| `--alpha composite` | No subject mask is created. The core composites alpha onto the background before sampling, so transparent regions inside the frame become material cells. |
+| `--inventory JSON` | A JSON object maps `colorId` to non-negative integer counts. Omitted colors are unrestricted; 0 excludes a color; insufficient positive stock makes the candidate invalid. |
+| `--grid N` | Integer 1–96 for an N×N output. The image is fitted proportionally and the padding stays empty. |
+| `--max-colors N` | Limited to 1–48 in this example. Actual color use may be below the budget. |
+| `--palette ID` | Defaults to `perler-123`; `mard-291` and `generic-24` are also available. |
 
-青蛙默认需要 `80-19001` 共 458 颗。随目录的 `stock-short.json` 只给 457 颗：
+The default frog needs 458 beads of `80-19001`. The included `stock-short.json` supplies only 457:
 
 ~~~bash
 node examples/cpu-pattern/generate.mjs --inventory examples/cpu-pattern/stock-short.json --output output/cpu-stock-short
 ~~~
 
-期望退出 **2**：诊断 `inventory-exceeded`、所需 458 / 可用 457 / 缺 1，只留请求与诊断。当前实现报告候选短缺，不会为了满足库存自动把白格改成其它颜色。
+Expected exit code: **2**. The diagnostic is `inventory-exceeded`, with 458 required / 457 available / 1 missing. Only the request and diagnostic remain. The current implementation reports the shortage; it does not recolor white cells to fit stock.
 
-## 检查器与回归
+## Checker and regressions
 
-**检查器检查收到的成品字节，不依赖生成器宣称的总数。** 它检查网格索引、格数、逐色数量、色号、HEX/RGB、metadata 总数和 CSV 行；可给第四个参数检查声明库存。
+The checker reads the exported bytes and recounts them independently. It checks grid indices, cell counts, per-color counts, color codes, HEX/RGB, metadata totals and CSV rows. Supply the optional inventory JSON path to check declared stock too.
 
 ~~~bash
 node examples/cpu-pattern/check.mjs output/cpu-pattern/pattern.json output/cpu-pattern/materials.csv examples/cpu-pattern/stock-short.json
 node --test examples/cpu-pattern/test.mjs
 ~~~
 
-第一条因库存缺 1 退出 **1**，第二条运行透明主体、失败重跑清理与合法/损坏成品三组回归。检查器不推断库存、识别美感或给实物颜色校准结论。
+The first command exits with **1** because stock is short by 1. The second runs regressions for transparent subjects, cleanup after failed reruns, and valid or damaged exports. The checker validates supplied data; it does not infer inventory, judge appearance or calibrate physical colors.

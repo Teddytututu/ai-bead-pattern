@@ -39,7 +39,7 @@
 
 ## Quick start
 
-Requires Node.js 24+ and pnpm.
+Requires Node.js 24+ (Pattern API requires 24.13.0+) and pnpm.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -61,6 +61,7 @@ The [live demo](https://teddytututu.github.io/ai-bead-pattern/) is a static buil
 | WeChat mini program sample | [`apps/wechat-miniapp`](apps/wechat-miniapp/README.md) | Calls the API; a real release needs your own domain and WeChat setup |
 | Optional model services | [`services/`](services) | GroundingDINO + SAM 2.1 subject analysis and others, started separately |
 | Algorithm comparison page | [`apps/demo/portfolio.html`](apps/demo/portfolio.html) | Baseline sampling vs. the full pipeline on six synthetic test images |
+| Independent teacher and training tools | [Teacher loop](tools/teacher-loop/README.md), [teacher review](apps/teacher-review/README.md), [training roadmap](docs/training.md) | Separate Stage-1 cartoon review and style-LoRA workflow; the default generator uses the deterministic pipeline. Stage-2 grid-network development follows the roadmap. |
 
 ## Tests
 

@@ -1,11 +1,13 @@
-# 测试夹具
+# Test fixtures
 
-本目录只保存测试使用的固定资源、清单格式和机器可读基准。
+[Simplified Chinese](README.zh-CN.md)
 
-- images 保存现有图像样例；样例出现在仓库不表示可任意用于训练。
-- benchmarks 保存带测量版本和时间的历史性能样本，供回归比较，不代表当前性能。
-- dataset-manifest.schema.json 定义评估清单，记录来源、内容指纹、标注位置和使用状态；受限图片保留在私有存储。
+This directory contains fixed test resources, manifest formats and machine-readable baselines.
 
-核心与服务测试留在各自包，网页单元及浏览器测试位于 apps/demo/tests。自动截图、trace、临时报告和测试数据库放在 output/tests，不提交到此目录。
+- images holds existing sample images. Check their permitted uses separately before training on them.
+- benchmarks holds historical performance samples with measurement versions and times for regression comparison.
+- dataset-manifest.schema.json defines evaluation manifests, including sources, content fingerprints, annotation locations and usage status. Restricted images remain in private storage.
 
-合成回归证明代码行为，真实图质量仍需独立人工标注及冻结评测集。修改夹具时应说明对应行为，不通过替换真值掩盖失败。
+Core and service tests live in their packages. Web unit and browser tests live in apps/demo/tests. Write screenshots, traces, temporary reports and test databases to output/tests instead of committing them here.
+
+Synthetic regressions check code behavior. Real-image quality requires independent annotations and a frozen evaluation set. When changing a fixture, explain the behavior it represents and preserve a failing case until its cause is understood.
